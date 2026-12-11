@@ -131,7 +131,16 @@ h3::before,h3::after{content:"";flex:1;height:4px;border-radius:4px;background:v
 .gymbar{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 8px;padding:6px 12px;background:var(--pn);border:3px solid var(--line);border-radius:14px;font-weight:700}
 .gym .gteam{display:flex;gap:2px;margin:4px 0}.gym .gteam img{width:40px;height:40px;object-fit:contain}
 .gym .gbt{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px}
-.gym.won{outline:3px solid #16a34a}.gym small{display:block;font-weight:600}
+.gym.won{outline:3px solid #16a34a}
+.gi{width:22px;height:22px;padding:0;align-self:center;border-radius:50%;border:2px solid var(--line);background:var(--pn);color:var(--ink);font:italic 700 13px/1 Georgia,serif;cursor:pointer;flex:0 0 auto}
+.gb{display:block;flex:0 0 auto;overflow:visible;filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
+.gb.off{filter:grayscale(1) brightness(.8) opacity(.45)}
+.gb .sh{animation:gbsh 3.6s ease-in-out infinite}
+@keyframes gbsh{0%{transform:translateX(0)}55%,100%{transform:translateX(150px)}}
+.gb.new{animation:gbpop 1.3s cubic-bezier(.2,.8,.3,1) backwards;filter:drop-shadow(0 0 10px rgba(255,210,63,.95))}
+@keyframes gbpop{0%{transform:scale(.1) rotate(-540deg);opacity:0}60%{transform:scale(1.3) rotate(12deg);opacity:1}100%{transform:none}}
+.bcase{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:10px 6px;margin:10px 0 14px;padding:12px 8px;background:var(--pn);border:3px solid var(--line);border-radius:16px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35)}
+.bc{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;text-align:center}.bc.lk{opacity:.7}.gym small{display:block;font-weight:600}
 .fvs{position:absolute;top:1px;right:3px;z-index:3;padding:2px 5px;font-size:26px;line-height:1;cursor:pointer;user-select:none;color:rgba(20,30,80,.28);-webkit-text-stroke:1px rgba(255,255,255,.9)}
 .fvs.on{color:#ffc400;-webkit-text-stroke:1px #a86b00;text-shadow:0 0 8px rgba(255,200,0,.95)}
 .srch{width:100%;box-sizing:border-box;padding:10px 12px;margin:8px 0;border:3px solid var(--line);border-radius:12px;font:inherit;font-size:16px;background:#fff;color:#111}
@@ -459,6 +468,7 @@ const mini=p=>`<div class="ms"><span>ATK<b>${p.atk}</b></span><span>DEF<b>${p.de
 const balls=()=>{const b=a=>a.map(x=>`<i class="pb ${x.hp>0?'':'off'}"></i>`).join(' ');$('#tl').innerHTML=`<span class="pill">Você ${b(mT)}</span><span class="pill">${BM.gym?'Líder':'Rival'} ${b(eT)}</span>`};
 function battleMenu(){
    const t=S.team,ok3=t.length>=3;
+   scrollTo(0,0);
    app.innerHTML=`<h1>Batalhar</h1><button class="btn yellow" onclick="gymMenu()">Ginásios · ${Object.keys(bdg()).length}/${GYM.length} insígnias</button><h3>1v1</h3><p class="note">Escolha qual Pokémon do seu time luta sozinho.</p><div class="row">${t.map(id=>{const m=mon(id);return `<div class="card t ${tier(id)}" style="${tC(id)}" onclick="battle(1,${id})">${pic(FS(id,m.sh),90)}<div class="nm" style="font-size:16px">${P[id-1][0]}</div><div>Nv ${lvOf(m.xp)}</div><div class="lab">Lutar 1v1</div></div>`}).join('')}</div>
    <h3>3v3</h3><p class="note">${ok3?'Seu time inteiro contra 3 Pokémon rivais, com troca de Pokémon.':`Você precisa de 3 Pokémon no time (tem ${t.length}). Monte o time no Inventário.`}</p><button class="btn red" onclick="battle(3)" ${ok3?'':'disabled'}>Batalha 3v3</button>
    <button class="btn blue" onclick="home()">Voltar</button>`}
@@ -467,14 +477,48 @@ const bdg=()=>S.badges||(S.badges={});
 const GYM=[['normal','Whitney',[36,241,143]],['bug','Burgh',[123,214,637]],['water','Misty',[121,55,131]],['electric','Lt. Surge',[26,101,135]],['grass','Erika',[45,71,3]],['flying','Falkner',[18,85,334]],['fighting','Chuck',[57,62,68]],['poison','Koga',[89,49,110]],['ground','Giovanni',[232,112,530]],['rock','Brock',[76,141,464]],['fire','Blaine',[38,78,59]],['ice','Pryce',[362,124,473]],['psychic','Sabrina',[65,97,282]],['ghost','Morty',[94,429,609]],['steel','Jasmine',[227,212,208]],['dark','Karen',[197,229,248]],['dragon','Drayden',[230,612,373]]].map(([t,n,m],k)=>({t,n,m,k}));
 const GYMT={};GYM.forEach(g=>GYMT[g.t]=g);
 const gymLvs=(k,avg)=>{const L=Math.max(12+Math.round(k*3.5),avg+1+Math.floor(k/4));return[L-1,L,L+2].map(x=>Math.max(2,Math.min(100,x)))};
-const gymBadge=(t,s,on=1)=>`<span class="badge" style="--c:color-mix(in srgb,${TC[t]} 60%,#fff);--d:color-mix(in srgb,${TC[t]} 70%,#000);width:${s}px;height:${s}px;font-size:${Math.round(s*.27)}px${on?'':';filter:grayscale(1) opacity(.45)'}">${TN[t].slice(0,3).toUpperCase()}</span>`;
+const BN={normal:'Plaina',bug:'Inseto',water:'Cascata',electric:'Trovão',grass:'Arco-íris',flying:'Zéfiro',fighting:'Tempestade',poison:'Alma',ground:'Terra',rock:'Rocha',fire:'Vulcão',ice:'Glacial',psychic:'Pântano',ghost:'Névoa',steel:'Mineral',dark:'Sombra',dragon:'Lenda'};
+const gbPts=(n,ro,ri,rot=-90)=>{const o=[];for(let i=0;i<n*2;i++){const r=i%2?ri:ro,a=(rot+i*180/n)*Math.PI/180;o.push((50+r*Math.cos(a)).toFixed(1)+','+(50+r*Math.sin(a)).toFixed(1))}return o.join(' ')};
+const mixHex=(h,w,a)=>{const f=i=>Math.round(parseInt(h.substr(i,2),16)*(1-a)+parseInt(w.substr(i,2),16)*a).toString(16).padStart(2,'0');return '#'+f(1)+f(3)+f(5)};
+const GBF=[
+ a=>`<circle cx="50" cy="50" r="46" ${a}/>`,
+ a=>`<polygon points="${gbPts(3,47,47)}" ${a}/>`,
+ a=>`<polygon points="${gbPts(4,47,47,-67.5)}" ${a}/>`,
+ a=>`<polygon points="${gbPts(8,48,40)}" ${a}/>`,
+ a=>`<path d="M50 3L90 16V50C90 74 72 90 50 98C28 90 10 74 10 50V16Z" ${a}/>`,
+ a=>`<polygon points="50,3 96,50 50,97 4,50" ${a}/>`,
+ a=>`<polygon points="${gbPts(6,48,38)}" ${a}/>`
+];
+const GBE={
+ normal:`<polygon points="${gbPts(5,27,11)}"/>`,
+ bug:`<ellipse cx="50" cy="58" rx="13" ry="17"/><circle cx="50" cy="35" r="9"/><path d="M45 29Q41 20 33 17M55 29Q59 20 67 17M37 52L25 47M37 60L24 62M63 52L75 47M63 60L76 62" fill="none"/>`,
+ water:`<path d="M50 19C50 19 28 45 28 60A22 22 0 0 0 72 60C72 45 50 19 50 19Z"/><path d="M38 60A12 12 0 0 0 48 71" fill="none" stroke="#1b2350" stroke-opacity=".35" stroke-width="3"/>`,
+ electric:`<polygon points="57,17 33,54 48,54 41,83 68,44 53,44"/>`,
+ grass:`<path d="M24 72C24 42 44 24 78 24C78 56 60 78 28 76Z"/><path d="M28 72L62 40" fill="none" stroke="#1b2350" stroke-opacity=".4" stroke-width="3"/>`,
+ flying:`<path d="M20 64C26 42 50 26 80 28C72 34 68 38 66 42C71 42 75 42 80 41C70 52 58 58 47 58C53 60 57 62 61 62C48 72 33 74 20 64Z"/>`,
+ fighting:`<polygon points="${gbPts(8,31,16)}"/>`,
+ poison:`<path d="M50 20C34 20 26 32 28 44C29 50 32 52 36 54V64H64V54C68 52 71 50 72 44C74 32 66 20 50 20Z"/><circle cx="40" cy="44" r="6.5" fill="#1b2350" stroke="none"/><circle cx="60" cy="44" r="6.5" fill="#1b2350" stroke="none"/><path d="M50 50L46 58H54Z" fill="#1b2350" stroke="none"/><path d="M43 64V58M50 64V60M57 64V58" fill="none" stroke="#1b2350" stroke-width="2"/>`,
+ ground:`<path d="M17 74L39 36L50 54L62 30L83 74Z"/><path d="M17 74H83" fill="none"/>`,
+ rock:`<polygon points="50,17 75,34 68,72 32,72 25,34"/><path d="M25 34L50 47L75 34M50 47V72" fill="none" stroke="#1b2350" stroke-opacity=".4" stroke-width="2.5"/>`,
+ fire:`<path d="M50 17C54 32 69 38 69 57C69 71 60 82 50 82C40 82 31 71 31 57C31 49 35 43 40 38C40 46 44 49 47 49C44 38 46 26 50 17Z"/><path d="M50 78C44 78 40 72 40 66C40 60 45 57 47 52C52 58 60 60 60 67C60 73 56 78 50 78Z" fill="#ffd23f" stroke="none"/>`,
+ ice:`<path d="M50 19V81M23 34L77 66M77 34L23 66M43 26L50 33L57 26M43 74L50 67L57 74" fill="none"/><circle cx="50" cy="50" r="6"/>`,
+ psychic:`<path d="M17 50Q50 21 83 50Q50 79 17 50Z"/><circle cx="50" cy="50" r="13" fill="#1b2350" stroke="none"/><circle cx="45" cy="45" r="4.5" fill="#fff" stroke="none"/>`,
+ ghost:`<path d="M29 78V45C29 31 39 21 50 21C61 21 71 31 71 45V78L63 70L56.5 78L50 70L43.5 78L37 70Z"/><circle cx="41.5" cy="46" r="5" fill="#1b2350" stroke="none"/><circle cx="58.5" cy="46" r="5" fill="#1b2350" stroke="none"/><ellipse cx="50" cy="58" rx="4" ry="5" fill="#1b2350" stroke="none"/>`,
+ steel:`<polygon points="${gbPts(12,31,23)}"/><circle cx="50" cy="50" r="9" fill="#1b2350" stroke="none"/>`,
+ dark:`<path d="M62 22A29 29 0 1 0 78 62A23 23 0 0 1 62 22Z"/>`,
+ dragon:`<path d="M29 76C22 58 27 36 36 20C38 37 44 44 50 46C56 44 62 37 64 20C73 36 78 58 71 76C63 67 57 62 50 62C43 62 37 67 29 76Z"/><circle cx="43" cy="55" r="3" fill="#1b2350" stroke="none"/><circle cx="57" cy="55" r="3" fill="#1b2350" stroke="none"/>`
+};
+const gymBadge=(t,s,on=1,fx='')=>{const g=GYMT[t],F=GBF[(g?g.k:0)%GBF.length],c=TC[t],lt=mixHex(c,'#ffffff',.55),dk=mixHex(c,'#000000',.45),e=GBE[t]||'',s8='transform="translate(50 50) scale(.8) translate(-50 -50)"',s7='transform="translate(50 50) scale(.7) translate(-50 -50)"',em='transform="translate(50 51) scale(.8) translate(-50 -50)"';
+ return `<svg class="gb${on?'':' off'}${fx?' '+fx:''}" viewBox="0 0 100 100" width="${s}" height="${s}" role="img" aria-label="Insígnia ${BN[t]||t}"><defs><linearGradient id="gbr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4b8"/><stop offset=".35" stop-color="#f0b90b"/><stop offset=".65" stop-color="#9a6200"/><stop offset="1" stop-color="#ffe27a"/></linearGradient><radialGradient id="gbi-${t}" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="${lt}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${dk}"/></radialGradient><clipPath id="gbc-${t}">${F(s8)}</clipPath></defs>${F('fill="url(#gbr)" stroke="#5a3a00" stroke-width="2"')}${F(`${s8} fill="url(#gbi-${t})" stroke="#5a3a00" stroke-width="1.6"`)}${F(`${s7} fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1.4"`)}<g ${em}><g fill="#1b2350" stroke="#1b2350" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round" opacity=".85">${e}</g><g fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${e}</g></g><g clip-path="url(#gbc-${t})"><path d="M0 0H100V44Q50 60 0 44Z" fill="#fff" opacity=".17"/>${on?'<g transform="rotate(20 50 50)"><rect class="sh" x="-30" y="-20" width="14" height="140" fill="#fff" opacity=".4"/></g>':''}</g></svg>`};
 const teamAvg=()=>Math.round(S.team.reduce((a,id)=>a+lvOf(mon(id).xp),0)/Math.max(1,S.team.length));
 function gymMenu(){
  const B=bdg(),n=Object.keys(B).length,ok=S.team.length>=3,avg=teamAvg();
- app.innerHTML=`<h1>Ginásios</h1><div class="row">${pill('Insígnias',n+'/'+GYM.length)}${S.league?pill('Título','Campeão de Ginásios'):''}</div>
- <p class="note">Existe um ginásio para cada tipo. Cada líder luta com 3 Pokémon do seu tipo, então seu time precisa ter 3. Os líderes ficam mais fortes a cada ginásio e nunca ficam abaixo do nível do seu time. A primeira vitória dá a insígnia, bônus de moedas e +25 pontos de rank. Perder num ginásio não tira pontos de rank. Conquiste as ${GYM.length} insígnias para ganhar 5000 moedas.</p>
+ scrollTo(0,0);
+ app.innerHTML=`<h1>Ginásios</h1><div class="row">${pill('Insígnias',n+'/'+GYM.length)}<button class="gi" aria-label="Informações" onclick="const e=$('#ginfo');e.style.display=e.style.display=='none'?'':'none'">i</button>${S.league?pill('Título','Campeão de Ginásios'):''}</div>
+ <h3>Estojo de insígnias</h3><div class="bcase">${GYM.map(g=>`<div class="bc${B[g.t]?'':' lk'}">${gymBadge(g.t,60,!!B[g.t])}<span>${B[g.t]?BN[g.t]:'???'}</span></div>`).join('')}</div>
+ <p class="note" id="ginfo" style="display:none">Existe um ginásio para cada tipo. Cada líder luta com 3 Pokémon do seu tipo, então seu time precisa ter 3. Os líderes ficam mais fortes a cada ginásio e nunca ficam abaixo do nível do seu time. A primeira vitória dá a insígnia, bônus de moedas e +20 pontos de rank. Perder num ginásio não tira pontos de rank. Conquiste as ${GYM.length} insígnias para ganhar 5000 moedas.</p>
  ${ok?'':`<p class="note" style="border-color:#dc2626">Seu time tem ${S.team.length} Pokémon. Monte um time de 3 no Inventário para desafiar um ginásio.</p>`}
- ${GYM.map(g=>{const w=!!B[g.t],lv=gymLvs(g.k,avg);return `<div class="card t tm gym${w?' won':''}" style="--c1:${TC[g.t]};--c2:${TC[g.t]}">${gymBadge(g.t,60,w)}<div class="inf"><div class="nm" style="font-size:18px">Ginásio ${TN[g.t]}</div><small>Líder ${g.n} · Nv ${lv[0]}-${lv[2]}${w?' · Conquistado':''}</small><div class="gteam">${g.m.map(i=>`<img src="${F[i-1]}" alt="${P[i-1][0]}" title="${P[i-1][0]}">`).join('')}</div></div><div class="gbt"><button class="btn sm ${w?'blue':'red'}" onclick="gymFight('${g.t}')" ${ok?'':'disabled'}>${w?'Revanche':'Desafiar'}</button></div></div>`}).join('')}`}
+ ${GYM.map(g=>{const w=!!B[g.t],lv=gymLvs(g.k,avg);return `<div class="card t tm gym${w?' won':''}" style="--c1:${TC[g.t]};--c2:${TC[g.t]}">${gymBadge(g.t,64,w)}<div class="inf"><div class="nm" style="font-size:18px">Ginásio ${TN[g.t]}</div><small>Líder ${g.n} · Nv ${lv[0]}-${lv[2]}<br>Insígnia ${BN[g.t]}${w?' · Conquistado':''}</small><div class="gteam">${g.m.map(i=>`<img src="${F[i-1]}" alt="${P[i-1][0]}" title="${P[i-1][0]}">`).join('')}</div></div><div class="gbt"><button class="btn sm ${w?'blue':'red'}" onclick="gymFight('${g.t}')" ${ok?'':'disabled'}>${w?'Revanche':'Desafiar'}</button></div></div>`}).join('')}`}
 function gymFight(t){if(S.team.length<3||!GYMT[t])return;battle(3,null,t)}
 const FEET={};
 function fitFeet(img){
@@ -488,15 +532,16 @@ function battleIntro(){AU.sfx('intro');document.querySelectorAll('.bti').forEach
  d.innerHTML='<div class="sts">'+'<i></i>'.repeat(8)+`</div><i class="pb big ball"></i><div class="vsb"><b>${me.name}</b><span class="vs">VS</span><b>${en.name}</b></div><div class="wf"></div>`;
  document.body.appendChild(d);const ar=document.querySelector('.arena');if(ar)ar.classList.add('intro');
  setTimeout(()=>d.remove(),2000);setTimeout(()=>{if(ar)ar.classList.remove('intro')},3000)}
-const RK=[{n:'Novato',p:0,c:'#c9d3e6',d:'#6b7a99'},{n:'Treinador',p:100,c:'#6fe06f',d:'#23862d'},{n:'Líder de Ginásio',p:300,c:'#ffd23f',d:'#b8760b'},{n:'Elite dos Quatro',p:600,c:'#b56bff',d:'#5a17b8'},{n:'Campeão',p:1000,c:'#ff6a5c',d:'#a30f0f'}];
+const RK=[{n:'Novato',p:0,c:'#c9d3e6',d:'#6b7a99'},{n:'Treinador',p:150,c:'#6fe06f',d:'#23862d'},{n:'Líder de Ginásio',p:500,c:'#ffd23f',d:'#b8760b'},{n:'Elite dos Quatro',p:1200,c:'#b56bff',d:'#5a17b8'},{n:'Campeão',p:2500,c:'#ff6a5c',d:'#a30f0f'}];
+const rkWin=(m,i)=>(m>1?18:12)-i*2,rkLoss=(m,i)=>(m>1?15:10)+i*2,RKCOIN=.03;
 const rkIdx=p=>{let i=0;RK.forEach((r,k)=>{if((p||0)>=r.p)i=k});return i};
 const rkBadge=(i,s)=>`<span class="badge" style="--c:${RK[i].c};--d:${RK[i].d};width:${s}px;height:${s}px;font-size:${Math.round(s*.46)}px">${i+1}</span>`;
 const rkBox=()=>{const p=S.rp||0,i=rkIdx(p),r=RK[i],nx=RK[i+1],pc=nx?Math.round((p-r.p)/(nx.p-r.p)*100):100;return `<div class="rkbox" onclick="ranks()">${rkBadge(i,48)}<div class="rki"><b>${r.n}</b><div class="bar"><i style="width:${pc}%;background:linear-gradient(${r.c},${r.d})"></i></div><small>${nx?`${p} / ${nx.p} pontos para ${nx.n}`:`${p} pontos · rank máximo`}</small></div></div>`};
 const rkRes=(o,n,d)=>`<div class="rkres">${rkBadge(n,40)}<div><b>${RK[n].n}</b> · ${S.rp} pontos <span style="color:${d>=0?'#16a34a':'#dc2626'}">(${d>=0?'+':''}${d})</span></div></div>${n>o?`<p><b>Promoção! Você chegou a ${RK[n].n}!</b></p>`:n<o?`<p>Você caiu para ${RK[n].n}.</p>`:''}`;
 function ranks(){const p=S.rp||0,i=rkIdx(p);
  app.innerHTML=`<h1>Ranks</h1>${rkBox()}
- <p class="note">Vitória 1v1: +20 pontos. Vitória 3v3: +30. Derrota: -12 no 1v1 e -18 no 3v3. A cada rank acima de Novato, as moedas das vitórias sobem 10% e os rivais ficam 2 níveis mais fortes.</p>
- ${RK.map((r,k)=>`<div class="card tm" style="margin:8px 0;cursor:default;${k==i?'outline:4px solid #e3350d':''}">${rkBadge(k,52)}<div style="flex:1"><div class="nm" style="font-size:18px">${r.n}${k==i?' (você)':''}</div><small>A partir de ${r.p} pontos${k?` · +${k*10}% de moedas · rivais +${k*2} níveis`:''}</small></div></div>`).join('')}`}
+ <p class="note">Vitória 1v1: +12 pontos. Vitória 3v3: +18. Derrota: -10 no 1v1 e -15 no 3v3. A cada rank acima de Novato, vitórias valem 2 pontos a menos, derrotas custam 2 a mais, as moedas das vitórias sobem 3% e os rivais ficam 2 níveis mais fortes.</p>
+ ${RK.map((r,k)=>`<div class="card tm" style="margin:8px 0;cursor:default;${k==i?'outline:4px solid #e3350d':''}">${rkBadge(k,52)}<div style="flex:1"><div class="nm" style="font-size:18px">${r.n}${k==i?' (você)':''}</div><small>A partir de ${r.p} pontos${k?` · +${k*3}% de moedas · rivais +${k*2} níveis`:''}</small></div></div>`).join('')}`}
 function settings(){const m=AU.mode(),v=AU.vols(),pc=x=>Math.round(x*100);
  const sl=(lb,k,ex)=>`<label class="vol"><span>${lb}</span><input type="range" min="0" max="100" value="${pc(v[k])}" oninput="AU.vol('${k}',this.value/100);this.nextElementSibling.textContent=this.value+'%'" ${ex||''}><b>${pc(v[k])}%</b></label>`;
  app.innerHTML=`<h1>Configurações</h1>
@@ -512,7 +557,7 @@ function battle(mode,lead,gym){if(mode==null)({mode,lead,gym}=BM);if(gym&&(S.tea
   const pool=[];for(let i=1;i<=649;i++)if(bst(i)<=lim){pool.push(i);if(P[i-1][1].some(t=>(isNight()?NB:DB).includes(t)))pool.push(i)}
   eT=GY?gymLvs(GY.k,avg).map((lv,i)=>{const q=Math.min(31,14+GY.k);return mk(GY.m[i],lv,false,null,{hp:q,atk:q,def:q,spa:q,spd:q,spe:q})}):[];while(!GY&&eT.length<n){const id=rnd(pool);if(eT.some(x=>x.id==id))continue;eT.push(mk(id,Math.max(2,Math.min(100,avg+rkIdx(S.rp)*2+rnd([-2,-1,-1,0,0,1]))),Math.random()<1/SHINY,null,rollIV()))}
   me=mT[0];en=eT[0];busy=true;
-  app.innerHTML=`${GY?`<div class="gymbar">${gymBadge(GY.t,34,bdg()[GY.t])}<span>Ginásio ${TN[GY.t]} · Líder ${GY.n}</span></div>`:''}<div class="row" id="tl"></div><div class="arena${isNight()?' night':''}"><i class="rays"></i><i class="sun"></i><i class="stx"></i><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><i class="mtn"></i><i class="hill"></i><i class="tree t1"></i><i class="tree t2"></i><i class="tree t3"></i><i class="tree t4"></i><i class="gr"></i><i class="fw"></i><i class="plat pe"></i><i class="plat pp"></i><i class="pt p1"></i><i class="pt p2"></i><i class="pt p3"></i><i class="pt p4"></i><i class="pt p5"></i><div class="box" id="eb"></div><img class="spr" id="es" src="${FS(en.id,en.sh)}"><img class="spr" id="ps" src="${KS(me.id,me.sh)}"><div class="box" id="pb"></div></div><div id="msg"></div><div class="mv" id="mv"></div>`;
+  app.innerHTML=`${GY?`<div class="gymbar">${gymBadge(GY.t,38,bdg()[GY.t])}<span>Ginásio ${TN[GY.t]} · Líder ${GY.n}</span></div>`:''}<div class="row" id="tl"></div><div class="arena${isNight()?' night':''}"><i class="rays"></i><i class="sun"></i><i class="stx"></i><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><i class="mtn"></i><i class="hill"></i><i class="tree t1"></i><i class="tree t2"></i><i class="tree t3"></i><i class="tree t4"></i><i class="gr"></i><i class="fw"></i><i class="plat pe"></i><i class="plat pp"></i><i class="pt p1"></i><i class="pt p2"></i><i class="pt p3"></i><i class="pt p4"></i><i class="pt p5"></i><div class="box" id="eb"></div><img class="spr" id="es" src="${FS(en.id,en.sh)}"><img class="spr" id="ps" src="${KS(me.id,me.sh)}"><div class="box" id="pb"></div></div><div id="msg"></div><div class="mv" id="mv"></div>`;
   bars();balls();renderMoves(true);battleIntro();
   sleep(2300).then(()=>say(GY?`O Líder ${GY.n} quer batalhar! ${en.name} vem primeiro!`:n>1?`${n} Pokémon selvagens apareceram! ${en.name}${en.sh?' (SHINY)':''} vem primeiro!`:en.sh?`Um ${en.name} SHINY selvagem apareceu!`:`Um ${en.name} selvagem apareceu!`,1300)).then(()=>{say(`Vai, ${me.name}!`);busy=false;renderMoves(false)})}
 function renderMoves(dis){
@@ -610,7 +655,7 @@ async function ko(a,d,mine){
   await say('O que fazer?');busy=false;renderMoves(false)}
 function end(won){
   const G=BM.gym?GYMT[BM.gym]:null;let firstG=0;
-  const n=mT.length,gain=Math.round((won?60+Math.min(S.wins*4,80):15)*(won&&mT.some(x=>x.held=='amulet-coin')?1.5:1)*(won?1+rkIdx(S.rp)*.1:1));S.coins+=gain;LQ=[];
+  const n=mT.length,gain=Math.round((won?60+Math.min(S.wins*4,80):15)*(won&&mT.some(x=>x.held=='amulet-coin')?1.5:1)*(won?1+rkIdx(S.rp)*RKCOIN:1));S.coins+=gain;LQ=[];
   let extra='';
   if(won){
    for(const x of mT){if(!x.xg)continue;if(x.held=='lucky-egg')x.xg=Math.round(x.xg*1.5);const m=mon(x.id),l0=lvOf(m.xp);
@@ -621,12 +666,12 @@ function end(won){
     if(!S.own.includes(e.id)){S.own.push(e.id);S.mon[e.id]={xp:e.lv**3,sh:true,iv:e.iv};extra+=`<p><b>${e.name} Shiny (Nv ${e.lv}) entrou para sua coleção!</b></p>`}
     else if(S.box.push({id:e.id,xp:e.lv**3,sh:true,iv:e.iv})){extra+=`<p><b>${e.name} Shiny (Nv ${e.lv}) foi guardado no Inventário!</b></p>`}
     else{S.coins+=100;extra+=`<p>Você já tinha o ${e.name} Shiny: +100 moedas</p>`}}
-   if(G){const B=bdg();if(!B[G.t]){B[G.t]=1;firstG=1;const bn=300+G.k*100;S.coins+=bn;extra+=`<div class="rkres">${gymBadge(G.t,56)}<div><b>Insígnia ${TN[G.t]} conquistada!</b><br>+${bn} moedas de bônus · +25 pontos de rank</div></div>`;setTimeout(()=>AU.sfx('r3'),1500);
+   if(G){const B=bdg();if(!B[G.t]){B[G.t]=1;firstG=1;const bn=300+G.k*100;S.coins+=bn;extra+=`<div class="rkres">${gymBadge(G.t,88,1,'new')}<div><b>Insígnia ${BN[G.t]} conquistada!</b><br><small>Ginásio ${TN[G.t]}</small><br>+${bn} moedas de bônus · +20 pontos de rank</div></div>`;setTimeout(()=>AU.sfx('r3'),1500);
     if(Object.keys(B).length>=GYM.length&&!S.league){S.league=1;S.coins+=5000;extra+=`<p><b>Você conquistou as ${GYM.length} insígnias e é Campeão de Ginásios! +5000 moedas</b></p>`}}
-    else extra+=`<p>Você já tinha a Insígnia ${TN[G.t]}.</p>`}
+    else extra+=`<p>Você já tinha a Insígnia ${BN[G.t]}.</p>`}
    S.wins++}
   else S.losses++;
-  {const pv=S.rp||0,o=rkIdx(pv),d0=won?(mT.length>1?30:20)+(firstG?25:0):(G?0:-(mT.length>1?18:12));S.rp=Math.max(0,pv+d0);const n2=rkIdx(S.rp);extra+=rkRes(o,n2,S.rp-pv);if(n2>o)setTimeout(()=>AU.sfx('r3'),2900);else if(n2<o)setTimeout(()=>AU.sfx('down'),1800)}
+  {const pv=S.rp||0,o=rkIdx(pv),d0=won?rkWin(mT.length,o)+(firstG?20:0):(G?0:-rkLoss(mT.length,o));S.rp=Math.max(0,pv+d0);const n2=rkIdx(S.rp);extra+=rkRes(o,n2,S.rp-pv);if(n2>o)setTimeout(()=>AU.sfx('r3'),2900);else if(n2<o)setTimeout(()=>AU.sfx('down'),1800)}
   save();
   const w=won?me:en;
   app.innerHTML=`<h1 class="${won?'win':'lose'}">${won?'Vitória!':'Derrota...'}</h1><div class="card t ${won?'lend':''}" style="${tC(w.id)};cursor:default">${pic(FS(w.id,w.sh),130)}<p>${won?(G?`Você derrotou o Líder ${G.n}!`:n>1?'Seu time venceu o time rival!':`${me.name} venceu ${en.name}!`):(G?`O Líder ${G.n} derrotou seu time.`:n>1?'O time rival derrotou seu time.':`${en.name} derrotou ${me.name}.`)}</p><p class="gain">+${gain} moedas (total ${S.coins})</p>${extra}</div>
