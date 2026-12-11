@@ -128,6 +128,10 @@ h3::before,h3::after{content:"";flex:1;height:4px;border-radius:4px;background:v
 .rkbox{display:flex;align-items:center;gap:12px;margin:10px 0;padding:10px 12px;background:linear-gradient(#fff,#e6ecff);border:3px solid #1b2350;border-radius:16px;box-shadow:0 4px 0 #1b2350;cursor:pointer;text-align:left}
 .rkbox .rki{flex:1;min-width:0}.rkbox b{font-size:17px;color:#1b2350}.rkbox small{color:#42507e;font-weight:600}.rkbox .bar{margin:4px 0}
 .rkres{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0}
+.gymbar{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0 8px;padding:6px 12px;background:var(--pn);border:3px solid var(--line);border-radius:14px;font-weight:700}
+.gym .gteam{display:flex;gap:2px;margin:4px 0}.gym .gteam img{width:40px;height:40px;object-fit:contain}
+.gym .gbt{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px}
+.gym.won{outline:3px solid #16a34a}.gym small{display:block;font-weight:600}
 .fvs{position:absolute;top:1px;right:3px;z-index:3;padding:2px 5px;font-size:26px;line-height:1;cursor:pointer;user-select:none;color:rgba(20,30,80,.28);-webkit-text-stroke:1px rgba(255,255,255,.9)}
 .fvs.on{color:#ffc400;-webkit-text-stroke:1px #a86b00;text-shadow:0 0 8px rgba(255,200,0,.95)}
 .srch{width:100%;box-sizing:border-box;padding:10px 12px;margin:8px 0;border:3px solid var(--line);border-radius:12px;font:inherit;font-size:16px;background:#fff;color:#111}
@@ -304,7 +308,7 @@ const mon=id=>{const m=S.mon[id]||(S.mon[id]={xp:125,sh:false});if(!m.iv)m.iv=ro
 const rndLv=()=>3+Math.floor(Math.random()*8);
 const STR={n:'Luta Final',p:50,a:100,pp:1,mpp:1,t:'normal',st:1};
 S.mon=S.mon||{};S.own.forEach(i=>{if(!S.mon[i])S.mon[i]={xp:125,sh:false}});
-S.team=(Array.isArray(S.team)?S.team:[]).filter(i=>S.own.includes(i)).slice(0,3);if(!S.team.length&&S.own.length)S.team=[S.own.includes(S.act)?S.act:S.own[0]];S.act=S.team[0]||0;S.items=S.items||{};S.box=Array.isArray(S.box)?S.box:[];S.cap=S.cap||100;if(S.rp===undefined)S.rp=Math.max(0,(S.wins||0)*20-(S.losses||0)*12);regDex();
+S.team=(Array.isArray(S.team)?S.team:[]).filter(i=>S.own.includes(i)).slice(0,3);if(!S.team.length&&S.own.length)S.team=[S.own.includes(S.act)?S.act:S.own[0]];S.act=S.team[0]||0;S.items=S.items||{};S.badges=S.badges&&typeof S.badges=="object"?S.badges:{};S.box=Array.isArray(S.box)?S.box:[];S.cap=S.cap||100;if(S.rp===undefined)S.rp=Math.max(0,(S.wins||0)*20-(S.losses||0)*12);regDex();
 const FS=(id,sh)=>sh?SF[id-1]:F[id-1],KS=(id,sh)=>sh?SK[id-1]:K[id-1];
 const SHT='<span class="tag shiny">Shiny</span>';
 const tC=id=>{const t=P[id-1][1];return `--c1:${TC[t[0]]};--c2:${TC[t[1]||t[0]]}`};
@@ -452,12 +456,26 @@ function pack(){
   app.innerHTML=`<h1>Pack aberto!</h1><div class="row">${cards}</div><p class="note">Moedas: ${S.coins}</p><button class="btn red" onclick="pack()" ${S.coins<100?'disabled':''}>Abrir outro (100 moedas)</button><button class="btn blue" onclick="home()">Voltar</button>`}
 let me,en,busy,mT=[],eT=[],BM={mode:1};
 const mini=p=>`<div class="ms"><span>ATK<b>${p.atk}</b></span><span>DEF<b>${p.def}</b></span><span>SpA<b>${p.spa}</b></span><span>SpD<b>${p.spd}</b></span><span>VEL<b>${p.spe}</b></span></div>`;
-const balls=()=>{const b=a=>a.map(x=>`<i class="pb ${x.hp>0?'':'off'}"></i>`).join(' ');$('#tl').innerHTML=`<span class="pill">Você ${b(mT)}</span><span class="pill">Rival ${b(eT)}</span>`};
+const balls=()=>{const b=a=>a.map(x=>`<i class="pb ${x.hp>0?'':'off'}"></i>`).join(' ');$('#tl').innerHTML=`<span class="pill">Você ${b(mT)}</span><span class="pill">${BM.gym?'Líder':'Rival'} ${b(eT)}</span>`};
 function battleMenu(){
    const t=S.team,ok3=t.length>=3;
-   app.innerHTML=`<h1>Batalhar</h1><h3>1v1</h3><p class="note">Escolha qual Pokémon do seu time luta sozinho.</p><div class="row">${t.map(id=>{const m=mon(id);return `<div class="card t ${tier(id)}" style="${tC(id)}" onclick="battle(1,${id})">${pic(FS(id,m.sh),90)}<div class="nm" style="font-size:16px">${P[id-1][0]}</div><div>Nv ${lvOf(m.xp)}</div><div class="lab">Lutar 1v1</div></div>`}).join('')}</div>
+   app.innerHTML=`<h1>Batalhar</h1><button class="btn yellow" onclick="gymMenu()">Ginásios · ${Object.keys(bdg()).length}/${GYM.length} insígnias</button><h3>1v1</h3><p class="note">Escolha qual Pokémon do seu time luta sozinho.</p><div class="row">${t.map(id=>{const m=mon(id);return `<div class="card t ${tier(id)}" style="${tC(id)}" onclick="battle(1,${id})">${pic(FS(id,m.sh),90)}<div class="nm" style="font-size:16px">${P[id-1][0]}</div><div>Nv ${lvOf(m.xp)}</div><div class="lab">Lutar 1v1</div></div>`}).join('')}</div>
    <h3>3v3</h3><p class="note">${ok3?'Seu time inteiro contra 3 Pokémon rivais, com troca de Pokémon.':`Você precisa de 3 Pokémon no time (tem ${t.length}). Monte o time no Inventário.`}</p><button class="btn red" onclick="battle(3)" ${ok3?'':'disabled'}>Batalha 3v3</button>
    <button class="btn blue" onclick="home()">Voltar</button>`}
+
+const bdg=()=>S.badges||(S.badges={});
+const GYM=[['normal','Whitney',[36,241,143]],['bug','Burgh',[123,214,637]],['water','Misty',[121,55,131]],['electric','Lt. Surge',[26,101,135]],['grass','Erika',[45,71,3]],['flying','Falkner',[18,85,334]],['fighting','Chuck',[57,62,68]],['poison','Koga',[89,49,110]],['ground','Giovanni',[232,112,530]],['rock','Brock',[76,141,464]],['fire','Blaine',[38,78,59]],['ice','Pryce',[362,124,473]],['psychic','Sabrina',[65,97,282]],['ghost','Morty',[94,429,609]],['steel','Jasmine',[227,212,208]],['dark','Karen',[197,229,248]],['dragon','Drayden',[230,612,373]]].map(([t,n,m],k)=>({t,n,m,k}));
+const GYMT={};GYM.forEach(g=>GYMT[g.t]=g);
+const gymLvs=(k,avg)=>{const L=Math.max(12+Math.round(k*3.5),avg+1+Math.floor(k/4));return[L-1,L,L+2].map(x=>Math.max(2,Math.min(100,x)))};
+const gymBadge=(t,s,on=1)=>`<span class="badge" style="--c:color-mix(in srgb,${TC[t]} 60%,#fff);--d:color-mix(in srgb,${TC[t]} 70%,#000);width:${s}px;height:${s}px;font-size:${Math.round(s*.27)}px${on?'':';filter:grayscale(1) opacity(.45)'}">${TN[t].slice(0,3).toUpperCase()}</span>`;
+const teamAvg=()=>Math.round(S.team.reduce((a,id)=>a+lvOf(mon(id).xp),0)/Math.max(1,S.team.length));
+function gymMenu(){
+ const B=bdg(),n=Object.keys(B).length,ok=S.team.length>=3,avg=teamAvg();
+ app.innerHTML=`<h1>Ginásios</h1><div class="row">${pill('Insígnias',n+'/'+GYM.length)}${S.league?pill('Título','Campeão de Ginásios'):''}</div>
+ <p class="note">Existe um ginásio para cada tipo. Cada líder luta com 3 Pokémon do seu tipo, então seu time precisa ter 3. Os líderes ficam mais fortes a cada ginásio e nunca ficam abaixo do nível do seu time. A primeira vitória dá a insígnia, bônus de moedas e +25 pontos de rank. Perder num ginásio não tira pontos de rank. Conquiste as ${GYM.length} insígnias para ganhar 5000 moedas.</p>
+ ${ok?'':`<p class="note" style="border-color:#dc2626">Seu time tem ${S.team.length} Pokémon. Monte um time de 3 no Inventário para desafiar um ginásio.</p>`}
+ ${GYM.map(g=>{const w=!!B[g.t],lv=gymLvs(g.k,avg);return `<div class="card t tm gym${w?' won':''}" style="--c1:${TC[g.t]};--c2:${TC[g.t]}">${gymBadge(g.t,60,w)}<div class="inf"><div class="nm" style="font-size:18px">Ginásio ${TN[g.t]}</div><small>Líder ${g.n} · Nv ${lv[0]}-${lv[2]}${w?' · Conquistado':''}</small><div class="gteam">${g.m.map(i=>`<img src="${F[i-1]}" alt="${P[i-1][0]}" title="${P[i-1][0]}">`).join('')}</div></div><div class="gbt"><button class="btn sm ${w?'blue':'red'}" onclick="gymFight('${g.t}')" ${ok?'':'disabled'}>${w?'Revanche':'Desafiar'}</button></div></div>`}).join('')}`}
+function gymFight(t){if(S.team.length<3||!GYMT[t])return;battle(3,null,t)}
 const FEET={};
 function fitFeet(img){
   const src=img.src;let r=FEET[src];
@@ -488,15 +506,15 @@ function settings(){const m=AU.mode(),v=AU.vols(),pc=x=>Math.round(x*100);
  <div class="card" style="cursor:default;text-align:left;margin:10px 0"><div class="nm" style="font-size:18px">Dados do jogo</div>
   <p class="note" style="margin:6px 0 10px;text-align:left">Apaga todo o progresso: Pokémon, moedas, itens e Pokédex.</p>
   <button class="btn red" id="rs" onclick="reset()" style="margin:0">Reiniciar jogo</button></div>`}
-function battle(mode,lead){if(mode==null)({mode,lead}=BM);if(mode==3&&S.team.length<3)mode=1;BM={mode,lead};const ids=mode==1?[S.team.includes(lead)?lead:S.team[0]]:S.team.slice(0,3);
+function battle(mode,lead,gym){if(mode==null)({mode,lead,gym}=BM);if(gym&&(S.team.length<3||!GYMT[gym]))gym=null;if(gym)mode=3;if(mode==3&&S.team.length<3)mode=1;BM={mode,lead,gym:gym||null};const GY=gym?GYMT[gym]:null;const ids=mode==1?[S.team.includes(lead)?lead:S.team[0]]:S.team.slice(0,3);
   mT=ids.map(id=>{const pm=mon(id),x=mk(id,lvOf(pm.xp),pm.sh,pm.tm,pm.iv,pm.mv);x.xp0=pm.xp;x.xg=0;x.held=pm.held;x.used=0;return x});
   const n=mT.length,avg=Math.round(mT.reduce((a,x)=>a+x.lv,0)/n),lim=300+S.wins*18;
   const pool=[];for(let i=1;i<=649;i++)if(bst(i)<=lim){pool.push(i);if(P[i-1][1].some(t=>(isNight()?NB:DB).includes(t)))pool.push(i)}
-  eT=[];while(eT.length<n){const id=rnd(pool);if(eT.some(x=>x.id==id))continue;eT.push(mk(id,Math.max(2,Math.min(100,avg+rkIdx(S.rp)*2+rnd([-2,-1,-1,0,0,1]))),Math.random()<1/SHINY,null,rollIV()))}
+  eT=GY?gymLvs(GY.k,avg).map((lv,i)=>{const q=Math.min(31,14+GY.k);return mk(GY.m[i],lv,false,null,{hp:q,atk:q,def:q,spa:q,spd:q,spe:q})}):[];while(!GY&&eT.length<n){const id=rnd(pool);if(eT.some(x=>x.id==id))continue;eT.push(mk(id,Math.max(2,Math.min(100,avg+rkIdx(S.rp)*2+rnd([-2,-1,-1,0,0,1]))),Math.random()<1/SHINY,null,rollIV()))}
   me=mT[0];en=eT[0];busy=true;
-  app.innerHTML=`<div class="row" id="tl"></div><div class="arena${isNight()?' night':''}"><i class="rays"></i><i class="sun"></i><i class="stx"></i><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><i class="mtn"></i><i class="hill"></i><i class="tree t1"></i><i class="tree t2"></i><i class="tree t3"></i><i class="tree t4"></i><i class="gr"></i><i class="fw"></i><i class="plat pe"></i><i class="plat pp"></i><i class="pt p1"></i><i class="pt p2"></i><i class="pt p3"></i><i class="pt p4"></i><i class="pt p5"></i><div class="box" id="eb"></div><img class="spr" id="es" src="${FS(en.id,en.sh)}"><img class="spr" id="ps" src="${KS(me.id,me.sh)}"><div class="box" id="pb"></div></div><div id="msg"></div><div class="mv" id="mv"></div>`;
+  app.innerHTML=`${GY?`<div class="gymbar">${gymBadge(GY.t,34,bdg()[GY.t])}<span>Ginásio ${TN[GY.t]} · Líder ${GY.n}</span></div>`:''}<div class="row" id="tl"></div><div class="arena${isNight()?' night':''}"><i class="rays"></i><i class="sun"></i><i class="stx"></i><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><i class="mtn"></i><i class="hill"></i><i class="tree t1"></i><i class="tree t2"></i><i class="tree t3"></i><i class="tree t4"></i><i class="gr"></i><i class="fw"></i><i class="plat pe"></i><i class="plat pp"></i><i class="pt p1"></i><i class="pt p2"></i><i class="pt p3"></i><i class="pt p4"></i><i class="pt p5"></i><div class="box" id="eb"></div><img class="spr" id="es" src="${FS(en.id,en.sh)}"><img class="spr" id="ps" src="${KS(me.id,me.sh)}"><div class="box" id="pb"></div></div><div id="msg"></div><div class="mv" id="mv"></div>`;
   bars();balls();renderMoves(true);battleIntro();
-  sleep(2300).then(()=>say(n>1?`${n} Pokémon selvagens apareceram! ${en.name}${en.sh?' (SHINY)':''} vem primeiro!`:en.sh?`Um ${en.name} SHINY selvagem apareceu!`:`Um ${en.name} selvagem apareceu!`,1300)).then(()=>{say(`Vai, ${me.name}!`);busy=false;renderMoves(false)})}
+  sleep(2300).then(()=>say(GY?`O Líder ${GY.n} quer batalhar! ${en.name} vem primeiro!`:n>1?`${n} Pokémon selvagens apareceram! ${en.name}${en.sh?' (SHINY)':''} vem primeiro!`:en.sh?`Um ${en.name} SHINY selvagem apareceu!`:`Um ${en.name} selvagem apareceu!`,1300)).then(()=>{say(`Vai, ${me.name}!`);busy=false;renderMoves(false)})}
 function renderMoves(dis){
   const any=me.moves.some(m=>m.pp>0),ms=any?me.moves:[STR];
   $('#mv').innerHTML=ms.map((m,i)=>`<button class="mvb" style="--tc:${TC[m.t]}" onclick="turn(${any?i:-1})" ${dis||(m.pp<=0&&!m.st)||(me.dis&&me.dis.n==m.n)?'disabled':''}>${m.n}<small>${TN[m.t]} · ${m.s?'Status':'Poder '+m.p}${m.fx?' · '+fxTxt(m.fx):''} · ${m.st?'sem PP':`PP ${m.pp}/${m.mpp}`}</small></button>`).join('')+(mT.length>1?`<button class="mvb sw wide" onclick="swMenu(false)" ${dis||!mT.some(x=>x.hp>0&&x!==me)?'disabled':''}>Trocar Pokémon</button>`:'')+`<button class="mvb sw wide" onclick="bagMenu()" ${dis?'disabled':''}>Bolsa</button>`}
@@ -587,10 +605,11 @@ async function ko(a,d,mine){
   const pn=mT.findIndex(x=>x.hp>0),en_=eT.findIndex(x=>x.hp>0);
   if(en_<0)return end(true);
   if(pn<0)return end(false);
-  if(en.hp<=0){en=eT[en_];$('#es').src=FS(en.id,en.sh);$('#es').classList.remove('out');bars();await say(`O rival enviou ${en.name}${en.sh?' (SHINY)':''}!`,1000)}
+  if(en.hp<=0){en=eT[en_];$('#es').src=FS(en.id,en.sh);$('#es').classList.remove('out');bars();await say(`${BM.gym?'O Líder '+GYMT[BM.gym].n:'O rival'} enviou ${en.name}${en.sh?' (SHINY)':''}!`,1000)}
   if(me.hp<=0){busy=false;await say('Escolha o próximo Pokémon!');swMenu(true);return}
   await say('O que fazer?');busy=false;renderMoves(false)}
 function end(won){
+  const G=BM.gym?GYMT[BM.gym]:null;let firstG=0;
   const n=mT.length,gain=Math.round((won?60+Math.min(S.wins*4,80):15)*(won&&mT.some(x=>x.held=='amulet-coin')?1.5:1)*(won?1+rkIdx(S.rp)*.1:1));S.coins+=gain;LQ=[];
   let extra='';
   if(won){
@@ -602,21 +621,24 @@ function end(won){
     if(!S.own.includes(e.id)){S.own.push(e.id);S.mon[e.id]={xp:e.lv**3,sh:true,iv:e.iv};extra+=`<p><b>${e.name} Shiny (Nv ${e.lv}) entrou para sua coleção!</b></p>`}
     else if(S.box.push({id:e.id,xp:e.lv**3,sh:true,iv:e.iv})){extra+=`<p><b>${e.name} Shiny (Nv ${e.lv}) foi guardado no Inventário!</b></p>`}
     else{S.coins+=100;extra+=`<p>Você já tinha o ${e.name} Shiny: +100 moedas</p>`}}
+   if(G){const B=bdg();if(!B[G.t]){B[G.t]=1;firstG=1;const bn=300+G.k*100;S.coins+=bn;extra+=`<div class="rkres">${gymBadge(G.t,56)}<div><b>Insígnia ${TN[G.t]} conquistada!</b><br>+${bn} moedas de bônus · +25 pontos de rank</div></div>`;setTimeout(()=>AU.sfx('r3'),1500);
+    if(Object.keys(B).length>=GYM.length&&!S.league){S.league=1;S.coins+=5000;extra+=`<p><b>Você conquistou as ${GYM.length} insígnias e é Campeão de Ginásios! +5000 moedas</b></p>`}}
+    else extra+=`<p>Você já tinha a Insígnia ${TN[G.t]}.</p>`}
    S.wins++}
   else S.losses++;
-  {const pv=S.rp||0,o=rkIdx(pv),d0=won?(mT.length>1?30:20):-(mT.length>1?18:12);S.rp=Math.max(0,pv+d0);const n2=rkIdx(S.rp);extra+=rkRes(o,n2,S.rp-pv);if(n2>o)setTimeout(()=>AU.sfx('r3'),2900);else if(n2<o)setTimeout(()=>AU.sfx('down'),1800)}
+  {const pv=S.rp||0,o=rkIdx(pv),d0=won?(mT.length>1?30:20)+(firstG?25:0):(G?0:-(mT.length>1?18:12));S.rp=Math.max(0,pv+d0);const n2=rkIdx(S.rp);extra+=rkRes(o,n2,S.rp-pv);if(n2>o)setTimeout(()=>AU.sfx('r3'),2900);else if(n2<o)setTimeout(()=>AU.sfx('down'),1800)}
   save();
   const w=won?me:en;
-  app.innerHTML=`<h1 class="${won?'win':'lose'}">${won?'Vitória!':'Derrota...'}</h1><div class="card t ${won?'lend':''}" style="${tC(w.id)};cursor:default">${pic(FS(w.id,w.sh),130)}<p>${won?(n>1?'Seu time venceu o time rival!':`${me.name} venceu ${en.name}!`):(n>1?'O time rival derrotou seu time.':`${en.name} derrotou ${me.name}.`)}</p><p class="gain">+${gain} moedas (total ${S.coins})</p>${extra}</div>
-  <button class="btn red" onclick="battle()"> Batalhar de novo</button>
-   <button class="btn green" onclick="battleMenu()">Mudar modo (1v1 / 3v3)</button>
+  app.innerHTML=`<h1 class="${won?'win':'lose'}">${won?'Vitória!':'Derrota...'}</h1><div class="card t ${won?'lend':''}" style="${tC(w.id)};cursor:default">${pic(FS(w.id,w.sh),130)}<p>${won?(G?`Você derrotou o Líder ${G.n}!`:n>1?'Seu time venceu o time rival!':`${me.name} venceu ${en.name}!`):(G?`O Líder ${G.n} derrotou seu time.`:n>1?'O time rival derrotou seu time.':`${en.name} derrotou ${me.name}.`)}</p><p class="gain">+${gain} moedas (total ${S.coins})</p>${extra}</div>
+  <button class="btn red" onclick="battle()">${G?'Desafiar de novo':'Batalhar de novo'}</button>
+   ${G?'<button class="btn green" onclick="gymMenu()">Ginásios</button>':'<button class="btn green" onclick="battleMenu()">Mudar modo (1v1 / 3v3)</button>'}
   <button class="btn yellow" onclick="pack()" ${S.coins<100?'disabled':''}>Abrir Pack (100 moedas)</button>
   <button class="btn blue" onclick="home()">Menu</button>`;learnNext()}
 
 const NAV=[];let CUR=null,SUP=0;
 function addBack(fn){const o=document.querySelector('.back');if(o)o.remove();app.insertAdjacentHTML('afterbegin',`<button class="back" aria-label="Voltar" onclick="${fn}">&lsaquo;</button>`)}
 function goBack(){const t=NAV.pop();SUP=1;try{if(t)window[t.n](...t.a);else home()}finally{SUP=0}}
-['shop','inv','invSel','dex','detail','pack','battleMenu','repl','settings','ranks'].forEach(n=>{const f=window[n];window[n]=function(...a){
+['shop','inv','invSel','dex','detail','pack','battleMenu','gymMenu','repl','settings','ranks'].forEach(n=>{const f=window[n];window[n]=function(...a){
   if(!SUP){const k=NAV.map(x=>x.n).lastIndexOf(n);if(k>=0)NAV.length=k;else if(CUR&&CUR.n!=n)NAV.push(CUR)}
   CUR={n,a};const r=f.apply(this,a);addBack('goBack()');return r}});
 ['home','battle'].forEach(n=>{const f=window[n];window[n]=function(...a){NAV.length=0;CUR=null;return f.apply(this,a)}});
@@ -763,7 +785,7 @@ const AU=(()=>{
 document.body.insertAdjacentHTML('beforeend','<button id="snd" aria-label="Som" onclick="AU.cycle()"></button>');AU.paint();
 document.addEventListener('pointerdown',()=>AU.init(),{capture:true});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button,.card,.fvs');if(!b||b.id=='snd')return;if(b.matches('.card')&&!b.getAttribute('onclick'))return;if(b.disabled){AU.sfx('err');return}AU.sfx(b.classList.contains('back')?'back':'click')},true);
-['home','shop','inv','dex','detail','pack','battleMenu','invSel','repl','settings','ranks'].forEach(n=>{const o=window[n];if(typeof o=='function')window[n]=function(...a){AU.music('menu');return o.apply(this,a)}});
+['home','shop','inv','dex','detail','pack','battleMenu','gymMenu','invSel','repl','settings','ranks'].forEach(n=>{const o=window[n];if(typeof o=='function')window[n]=function(...a){AU.music('menu');return o.apply(this,a)}});
 {const o=window.battle;window.battle=function(...a){AU.music('battle');return o.apply(this,a)}}
 {const o=window.end;window.end=function(w){AU.music(null);AU.sfx(w?'win':'lose');setTimeout(()=>{if(!document.querySelector('.arena'))AU.music('menu')},3800);return o.apply(this,arguments)}}
 home();
