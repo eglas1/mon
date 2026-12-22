@@ -626,6 +626,7 @@ function pickTeam(){
  document.body.appendChild(d)}
 function home(){invPick=0;invSell=0;SEL.clear();
   if(!S.own.length)return starters();
+  if(PVI){const c=PVI;PVI=null;return pvJoin(c)}
   const n=S.team.length;
   app.innerHTML=`<div class="logo"><i class="pb big"></i><h1>Pokémon</h1></div>
   <div class="row">${pill('Moedas',S.coins)}${pill('Vitórias',S.wins)}${pill('Pokédex',dxN()+'/649')}<span class="pill" id="clk">${clockTxt()}</span></div>
@@ -838,6 +839,7 @@ function battleMenu(){
    scrollTo(0,0);
    app.innerHTML=`<h1>Batalhar${hi('bat','Modos de batalha','<p style="margin:6px 0"><b>1v1:</b> escolha qual Pokémon do seu time luta sozinho.</p><p style="margin:6px 0"><b>3v3:</b> seu time inteiro contra 3 Pokémon rivais, com troca de Pokémon. Precisa de 3 Pokémon no time.</p><p style="margin:6px 0"><b>Ginásios:</b> desafie o líder de cada tipo para ganhar insígnias.</p>')}</h1><button class="btn yellow" onclick="gymMenu()">Ginásios · ${Object.keys(bdg()).length}/${GYM.length} insígnias</button><h3>1v1</h3><div class="row">${t.map(id=>{const m=mon(id);return `<div class="card t ${tier(id)}" style="${tC(id)}" onclick="battle(1,${id})">${pic(FS(id,m.sh,m.sd),90)}<div class="nm" style="font-size:16px">${P[id-1][0]}</div><div>Nv ${lvOf(m.xp)}</div><div class="lab">Lutar 1v1</div></div>`}).join('')}</div>
    <h3>3v3</h3>${ok3?'':`<p class="note">Você precisa de 3 Pokémon no time (tem ${t.length}). Monte o time no Inventário.</p>`}<button class="btn red" onclick="battle(3)" ${ok3?'':'disabled'}>Batalha 3v3</button>
+   <button class="btn green" onclick="pvMenu()">1v1 Online com amigo</button>
    <button class="btn blue" onclick="home()">Voltar</button>`}
 
 const bdg=()=>S.badges||(S.badges={});
@@ -946,6 +948,7 @@ async function svLoad(b){const c=$('#svt').value.replace(/\s/g,'');let o;
 function settings(){svMake();const m=AU.mode(),v=AU.vols(),pc=x=>Math.round(x*100);
  const sl=(lb,k,ex)=>`<label class="vol"><span>${lb}</span><input type="range" min="0" max="100" value="${pc(v[k])}" oninput="AU.vol('${k}',this.value/100);this.nextElementSibling.textContent=this.value+'%'" ${ex||''}><b>${pc(v[k])}%</b></label>`;
  app.innerHTML=`<h1>Configurações</h1>
+ <button class="btn green" onclick="account()">Conta e amigos</button>
  <div class="card" style="cursor:default;text-align:left;margin:10px 0"><div class="nm" style="font-size:18px;margin-bottom:10px">Som</div>
   <div class="seg">${[['Efeitos e música',2],['Só efeitos',1],['Desligado',0]].map(([l,x])=>`<button class="${m==x?'on':''}" onclick="AU.setMode(${x});settings()">${l}</button>`).join('')}</div>
   ${sl('Música','m')}${sl('Efeitos','s',`onchange="AU.sfx('coin')"`)}</div>
@@ -992,17 +995,17 @@ function bars(){for(const[p,id]of[[en,'#eb'],[me,'#pb']]){
   const x=p==me?prog({xp:me.xp0}):null,r=Math.max(0,p.hp/p.max*100),c=r<25?'#ef4444':r<50?'#fbbf24':'#22c55e';
   $(id).innerHTML=`<div class="bn"><span>${p.name}${p.sh?' (Shiny)':''}${p.sd?' (Shadow)':''}${p.held?' '+hIco(p.held):''}${p.sc?`<b class="sc ${p.sc}">${SCN[p.sc]}</b>`:''}${p.cf>0?'<b class="sc cf">CONF</b>':''}</span><span>Nv${p.lv}</span></div><div class="hp"><em>HP</em><div class="bar"><i style="width:${r}%;background:${c}"></i></div></div>${p==me?`<div class="hn">${Math.max(0,p.hp)}/${p.max}</div><div class="xp"><i style="width:${x.pc}%"></i></div>`:''}${mini(p)}`}fxSync()}
 async function say(t,ms=0){$('#msg').textContent=t;if(ms)await sleep(ms)}
-function calc(a,d,m){const ph=!SP.has(m.t),A=stv(a,ph?'atk':'spa')*(a.sc=='brn'&&ph?.5:1),D=stv(d,ph?'def':'spd'),e=m.st?1:eff(m.t,d.types),c=Math.random()<(a.held=='scope-lens'?.15:.0625)?1.5:1;
- let v=((2*a.lv/5+2)*m.p*A/D/50+2)*(!m.st&&a.types.includes(m.t)?1.5:1)*e*c*hm(a,m)*(a.sd?1.2:1)*(d.sd?1.2:1)*(.85+Math.random()*.15);return{d:e?Math.max(1,Math.floor(v)):0,e,c}}
+function calc(a,d,m){const ph=!SP.has(m.t),A=stv(a,ph?'atk':'spa')*(a.sc=='brn'&&ph?.5:1),D=stv(d,ph?'def':'spd'),e=m.st?1:eff(m.t,d.types),c=R()<(a.held=='scope-lens'?.15:.0625)?1.5:1;
+ let v=((2*a.lv/5+2)*m.p*A/D/50+2)*(!m.st&&a.types.includes(m.t)?1.5:1)*e*c*hm(a,m)*(a.sd?1.2:1)*(d.sd?1.2:1)*(.85+R()*.15);return{d:e?Math.max(1,Math.floor(v)):0,e,c}}
 async function attack(a,d,m,mine){
  const as=$(mine?'#ps':'#es'),ds=$(mine?'#es':'#ps');
  if(a.sc=='slp'){if(a.sl>0){a.sl--;AU.sfx('slp');await say(`${a.name} está dormindo...`,900);return}a.sc='';bars();await say(`${a.name} acordou!`,800)}
- if(a.sc=='par'&&Math.random()<.25){AU.sfx('par');await say(`${a.name} está paralisado e não consegue se mover!`,900);return}
- if(a.cf>0){if(--a.cf==0)await say(`${a.name} não está mais confuso!`,800);else{await say(`${a.name} está confuso!`,800);if(Math.random()<.5){a.hp-=Math.max(1,Math.floor((2*a.lv/5+2)*40*stv(a,'atk')/stv(a,'def')/50+2));bars();await say(`${a.name} se machucou na confusão!`,900);return}}}
+ if(a.sc=='par'&&R()<.25){AU.sfx('par');await say(`${a.name} está paralisado e não consegue se mover!`,900);return}
+ if(a.cf>0){if(--a.cf==0)await say(`${a.name} não está mais confuso!`,800);else{await say(`${a.name} está confuso!`,800);if(R()<.5){a.hp-=Math.max(1,Math.floor((2*a.lv/5+2)*40*stv(a,'atk')/stv(a,'def')/50+2));bars();await say(`${a.name} se machucou na confusão!`,900);return}}}
  if(!m.st)m.pp--;a.last=m.n;
  await say(`${a.name} usou ${m.n}!`,700);
  if(!(await MFX.play(a,d,m,mine))&&!m.s){as.classList.add('lunge');await sleep(300);as.classList.remove('lunge')}
- if(Math.random()*100>=m.a){AU.sfx('miss');await say('Mas errou!',800);return}
+ if(R()*100>=m.a){AU.sfx('miss');await say('Mas errou!',800);return}
  if(m.s)return doStatus(a,d,m);
  const r=calc(a,d,m);
  if(r.e==0){await say(`Não afeta ${d.name}...`,1000);return}
@@ -1013,7 +1016,7 @@ async function attack(a,d,m,mine){
  
  if(r.c>1)await say('Golpe crítico!',800);
  if(r.e>1)await say('É super efetivo!',900);else if(r.e<1)await say('Não foi muito efetivo...',900);
- if(m.fx&&d.hp>0&&Math.random()*100<m.fx.p)await stageChg(d,m.fx.b);
+ if(m.fx&&d.hp>0&&R()*100<m.fx.p)await stageChg(d,m.fx.b);
  if(m.st){a.hp-=Math.max(1,Math.floor(a.max/4));bars();await say(`${a.name} sofreu dano de recuo!`,800)}
   if(a.held=='life-orb'&&a.hp>0){a.hp-=Math.max(1,Math.floor(a.max/10));bars();await say(`${a.name} perdeu HP com o Orbe Vital!`,800)}}
 const SE={},SCN={slp:'SONO',par:'PAR',psn:'VENENO',brn:'QUEIMA'},SCM={slp:'adormeceu!',par:'ficou paralisado!',psn:'foi envenenado!',brn:'sofreu queimaduras!'},NM={atk:'O Ataque',def:'A Defesa',spa:'O Ataque Esp.',spd:'A Defesa Esp.',spe:'A Velocidade'};
@@ -1025,8 +1028,8 @@ async function stageChg(tg,ch){for(const k in ch){const v=ch[k],o=tg.stg[k];if(v
 async function doStatus(a,d,m){const s=m.s;
  if(s.t){const imm=(s.t=='psn'&&d.types.some(t=>t=='poison'||t=='steel'))||(s.t=='brn'&&d.types.includes('fire'))||(s.t=='par'&&(d.types.includes('electric')||(m.t=='electric'&&d.types.includes('ground'))));
   if(d.sc||imm){await say(imm?`Não afeta ${d.name}...`:'Mas falhou!',900);return}
-  d.sc=s.t;AU.sfx(s.t);if(s.t=='slp')d.sl=1+Math.floor(Math.random()*3);bars();await say(`${d.name} ${SCM[s.t]}`,900);return}
- if(s.c){if(d.cf>0){await say('Mas falhou!',800);return}d.cf=2+Math.floor(Math.random()*4);AU.sfx('cnf');await say(`${d.name} ficou confuso!`,900);return}
+  d.sc=s.t;AU.sfx(s.t);if(s.t=='slp')d.sl=1+Math.floor(R()*3);bars();await say(`${d.name} ${SCM[s.t]}`,900);return}
+ if(s.c){if(d.cf>0){await say('Mas falhou!',800);return}d.cf=2+Math.floor(R()*4);AU.sfx('cnf');await say(`${d.name} ficou confuso!`,900);return}
  if(s.h){if(a.hp>=a.max){await say('Mas falhou!',800);return}a.hp=Math.min(a.max,a.hp+Math.floor(a.max*s.h));AU.sfx('heal');bars();await say(`${a.name} recuperou HP!`,900);return}
  if(s.dis){if(!d.last||d.dis){await say('Mas falhou!',800);return}d.dis={n:d.last,t:4};await say(`${d.last} de ${d.name} foi bloqueado!`,900);return}
  return stageChg(s.b?d:a,s.b||s.s)}
@@ -5054,5 +5057,107 @@ async function play(a,d,m,mine){const sp=RS[m.n];if(!sp||!ar())return false;cons
 const chk=()=>{const b=[];for(const k in RS)for(const[n]of cmp(RS[k]))if(!ST[n])b.push(k+':'+n);return b};
 return{play,chk,RS}})();
 
+/* ===== 1v1 online (P2P) ===== */
+let PV=null,PVI=new URLSearchParams(location.search).get('sala'),R=Math.random;
+const PVP='pkbatalha-eg-',pvSeed=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296};
+function pvLib(){return window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)})}
+const pvTeam=()=>S.team.slice(0,3).map(id=>{const m=mon(id);return{id,l:lvOf(m.xp),sh:m.sh,sd:m.sd,held:m.held,tm:m.tm,iv:m.iv,mv:m.mv&&m.mv.length?m.mv:initMv(id,lvOf(m.xp))}});
+const pvBuild=(l,lv)=>l.slice(0,3).map(o=>{const n=lv||Math.max(1,Math.min(100,o.l|0));const iv={};for(const k of['hp','atk','def','spa','spd','spe'])iv[k]=Math.max(0,Math.min(31,+((o.iv||{})[k]??15)||0));const x=mk(o.id|0,n,!!o.sh,o.tm,iv,o.mv);x.sd=!!o.sd;x.held=HI[o.held]?o.held:null;x.used=0;x.xp0=n**3;x.xg=0;return x});
+function pvScreen(h){app.innerHTML=`<h1>1v1 Online</h1>${h}<button class="btn blue" onclick="pvLeave()">Voltar</button>`}
+function pvLeave(){const p=PV;PV=null;R=Math.random;if(p&&p.peer)setTimeout(()=>p.peer.destroy(),200);history.replaceState(null,'',location.pathname);busy=false;home()}
+let PVC={lv:50,n:1};
+function pvCfg(k,x){PVC[k]=x;const c=$('#pvc').value;pvMenu();$('#pvc').value=c}
+function pvMenu(){const have=S.team.length;if(PVC.n>have)PVC.n=1;
+  const op=(k,x,t,off)=>`<button class="btn ${PVC[k]===x?'green':''}" style="flex:1;min-width:40%;margin:0" onclick="pvCfg('${k}',${x})" ${off?'disabled':''}>${PVC[k]===x?'✓ ':''}${t}</button>`,row=h=>`<div style="display:flex;flex-wrap:wrap;gap:8px">${h}</div>`;
+  pvScreen(`<p class="note">Sem moedas, XP ou rank: é só amistoso.</p><h3>Nível dos Pokémon</h3>${row(op('lv',20,'Nível 20')+op('lv',50,'Nível 50')+op('lv',100,'Nível 100')+op('lv',0,'Qualquer nível'))}<h3>Tamanho do time</h3>${row([1,2,3].map(n=>op('n',n,n+'v'+n,n>have)).join(''))}<button class="btn red" onclick="pvHost(PVC.n,PVC.lv)">Criar sala</button><h3>Entrar numa sala</h3><style>#pvc{display:block;width:100%;box-sizing:border-box;margin:4px 0 10px;padding:16px 8px;font:800 30px/1.2 ui-monospace,Consolas,monospace;letter-spacing:12px;text-indent:12px;text-align:center;text-transform:uppercase;color:#fff;caret-color:#ffd23a;background:linear-gradient(#1b2340,#10162b);border:3px solid #4a5a94;border-radius:16px;box-shadow:inset 0 4px 10px #0008,0 4px 0 #0004;outline:0;transition:border-color .2s,box-shadow .2s}#pvc:focus{border-color:#ffd23a;box-shadow:inset 0 4px 10px #0008,0 0 0 4px #ffd23a44}#pvc::placeholder{color:#6b7aa8}</style><input id="pvc" placeholder="•••••" maxlength="5" aria-label="Código da sala" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')" onkeydown="if(event.key=='Enter')pvJoin(this.value)"><button class="btn green" onclick="pvJoin($('#pvc').value)">Entrar na sala</button>`)}
+async function pvOpen(id){const me_=PV={};pvScreen('<p class="note">Conectando...</p>');
+  try{await pvLib()}catch(e){if(PV===me_)pvScreen('<p class="note">Sem conexão. Tente de novo.</p>');return}
+  if(PV!==me_)return;const p=me_.peer=new Peer(id);
+  p.on('disconnected',()=>{if(PV===me_&&!p.destroyed)p.reconnect()});
+  p.on('error',e=>{if(PV!==me_||me_.on)return;pvScreen(`<p class="note">${e.type=='peer-unavailable'?'Sala não encontrada. Confira o código e se o amigo está com o jogo aberto.':'Não foi possível conectar. Tente de novo.'}</p>`)});
+  return me_}
+async function pvHost(n,lv){const code=Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*31|0]).join('');
+  const v=await pvOpen(PVP+code);if(!v)return;v.host=1;v.lv=lv;const link=location.origin+location.pathname+'?sala='+code;
+  v.peer.on('open',()=>{if(PV!==v||v.on)return;pvScreen(`<p style="text-align:center;font-size:40px;letter-spacing:6px"><b>${code}</b></p><p class="note">${n}v${n} · ${lv?'Nível '+lv:'Qualquer nível'}</p><p class="note">Mande o convite e deixe esta tela aberta.</p><button class="btn yellow" id="pvl">Copiar / enviar convite</button>`);
+    $('#pvl').onclick=()=>navigator.share?navigator.share({text:'Bora batalhar!',url:link}).catch(()=>{}):navigator.clipboard.writeText(link).then(()=>$('#pvl').textContent='Link copiado!')});
+  v.peer.on('connection',c=>{if(PV!==v||v.c){c.on('open',()=>c.close());return}pvWire(v,c,n)})}
+async function pvJoin(code){code=String(code).trim().toUpperCase();if(!code)return;const v=await pvOpen();if(!v)return;v.peer.on('open',()=>{if(PV===v&&!v.c)pvWire(v,v.peer.connect(PVP+code,{reliable:true}))})}
+function pvWire(v,c,n){v.c=c;
+  c.on('open',()=>{if(!v.host)c.send({t:'hi',team:pvTeam()})});
+  c.on('data',d=>{if(PV!==v)return;
+    if(d.t=='hi'&&v.host&&!v.on){const k=Math.min(n,d.team.length,S.team.length),m={t:'go',lv:v.lv,seed:Math.random()*2**31|0,a:pvTeam().slice(0,k),b:d.team.slice(0,k)};c.send(m);pvStart(v,m)}
+    else if(d.t=='go'&&!v.host&&!v.on)pvStart(v,d);
+    else if(d.t=='act'){v.got[d.r]=d;pvStep(v)}
+    else if(d.t=='quit')pvEnd(v,'Vitória!','O amigo se rendeu.')});
+  c.on('close',()=>{if(PV===v&&!v.over)pvEnd(v,'Fim','A conexão com o amigo caiu.')})}
+function pvStart(v,m){v.on=1;v.r=0;v.got={};v.mine={};R=pvSeed(m.seed);
+  const A=pvBuild(m.a,m.lv),B=pvBuild(m.b,m.lv);mT=v.host?A:B;eT=v.host?B:A;me=mT[0];en=eT[0];busy=true;
+  app.innerHTML=ARENA();$('#sur').disabled=false;$('#sur').onclick=()=>{const s=$('#sur');if(!s.dataset.s){s.dataset.s=1;$('#msg').textContent='Toque de novo em < para se render.';return}v.c.send({t:'quit'});pvEnd(v,'Derrota...','Você se rendeu.')};
+  bars();balls();battleIntro();$('#mv').innerHTML='';sleep(2300).then(()=>{if(PV===v&&!v.over)pvAsk(v)})}
+function ARENA(){const GY=null;return `<button id="sur" aria-label="Render-se" title="Render-se" onclick="surrender(this)" disabled>&lsaquo;</button>${GY?`<div class="gymbar">${gymBadge(GY.t,38,bdg()[GY.t])}<span>Ginásio ${TN[GY.t]} · Líder ${GY.n}</span></div>`:''}<div class="row" id="tl"></div><div class="arena${isNight()?' night':''}"><i class="rays"></i><i class="sun"></i><i class="stx"></i><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><i class="mtn"></i><i class="hill"></i><i class="tree t1"></i><i class="tree t2"></i><i class="tree t3"></i><i class="tree t4"></i><i class="gr"></i><i class="fw"></i><i class="plat pe"></i><i class="plat pp"></i><i class="pt p1"></i><i class="pt p2"></i><i class="pt p3"></i><i class="pt p4"></i><i class="pt p5"></i><div class="box" id="eb"></div><img class="spr" id="es" src="${FS(en.id,en.sh,en.sd)}"><img class="spr" id="ps" src="${KS(me.id,me.sh,me.sd)}"><div class="box" id="pb"></div></div><div id="msg"></div><div class="mv" id="mv"></div>`}
+function pvAsk(v){const f=me.hp<=0,ef=en.hp<=0;v.forced=f||ef;v.need=!v.forced||f;v.wait=!v.forced||ef;v.run=0;
+  if(!v.need){say('O amigo está escolhendo o próximo Pokémon...');$('#mv').innerHTML=''}else if(f){say('Escolha o próximo Pokémon!');pvSw(1)}else{say('O que fazer?');pvMoves()}
+  pvStep(v)}
+function pvMoves(){const any=me.moves.some(m=>m.pp>0),ms=any?me.moves:[STR];
+  $('#mv').innerHTML=ms.map((m,i)=>`<button class="mvb" style="--tc:${TC[m.t]}" onclick="pvPick('m',${any?i:-1})" ${(m.pp<=0&&!m.st)||(me.dis&&me.dis.n==m.n)?'disabled':''}>${m.n}<small>${TN[m.t]} · ${m.s?'Status':'Poder '+m.p} · ${m.st?'sem PP':`PP ${m.pp}/${m.mpp}`}</small></button>`).join('')+(mT.length>1?'<button class="mvb sw wide" onclick="pvSw(0)">Trocar Pokémon</button>':'')}
+function pvSw(f){$('#mv').innerHTML=mT.map((x,k)=>`<button class="mvb sw" ${x.hp<=0||x===me?'disabled':''} onclick="pvPick('s',${k})"><b>${x.name}</b><small>HP ${Math.max(0,x.hp)}/${x.max}</small></button>`).join('')+(f?'':'<button class="mvb sw wide" onclick="pvMoves()">Cancelar</button>')}
+function pvPick(a,i){const v=PV;if(!v||v.mine[v.r])return;const d={t:'act',r:v.r,a,i};v.mine[v.r]=d;v.c.send(d);$('#mv').innerHTML='';if(v.wait&&!v.got[v.r])say('Esperando o amigo...');pvStep(v)}
+async function pvSwap(mine,k){const t=mine?mT:eT,old=mine?me:en,x=t[k];if(!x||x.hp<=0||x===old)return;
+  old.stg={atk:0,def:0,spa:0,spd:0,spe:0};old.cf=0;delete old.dis;if(mine)me=x;else en=x;
+  const s=$(mine?'#ps':'#es');s.src=(mine?KS:FS)(x.id,x.sh,x.sd);s.classList.remove('out');bars();balls();await say(`${mine?'Vai':'O amigo enviou'}, ${x.name}!`,900)}
+async function pvStep(v){if(v.run||v.over||!v.on)return;const a=v.mine[v.r],b=v.got[v.r];if((v.need&&!a)||(v.wait&&!b))return;v.run=1;v.need=v.wait=0;v.r++;
+  const live=()=>PV===v&&!v.over,L=[[true,a],[false,b]];if(!v.host)L.reverse();
+  for(const[mine,d]of L)if(d&&d.a=='s'){await pvSwap(mine,d.i);if(!live())return}
+  if(!v.forced){const at=L.filter(([,d])=>d.a=='m').map(([mine,d])=>{const x=mine?me:en;return{mine,m:x.moves[d.i]||STR}});
+    if(at.length==2){const hs=v.host?me:en,gs=v.host?en:me,p=spdOf(hs),q=spdOf(gs),hf=p==q?R()<.5:p>q;if(at[0].mine!==(hf==!!v.host))at.reverse()}
+    for(const{mine,m}of at){const x=mine?me:en,y=mine?en:me;if(x.hp<=0||y.hp<=0)break;await attack(x,y,m,mine);if(!live())return}
+    if(me.hp>0&&en.hp>0){for(const x of v.host?[me,en]:[en,me]){const o=x===me?en:me;if(x.hp>0&&(x.sc=='psn'||x.sc=='brn')){x.hp-=Math.max(1,Math.floor(x.max/(x.sc=='psn'?8:16)));bars();await say(`${x.name} sofreu com ${x.sc=='psn'?'o veneno':'a queimadura'}!`,800)}if(x.dis&&--x.dis.t<=0)delete x.dis;
+        if(x.hp>0&&x.held=='leftovers'&&x.hp<x.max){x.hp=Math.min(x.max,x.hp+Math.max(1,Math.floor(x.max/16)));bars()}if(!live())return}}}
+  for(const[x,s]of[[me,'#ps'],[en,'#es']])if(x.hp<=0&&!$(s).classList.contains('out')){x.hp=0;bars();balls();$(s).classList.add('out');AU.sfx('faint');await say(`${x.name} desmaiou!`,1100);if(!live())return}
+  const w=mT.some(x=>x.hp>0),l=eT.some(x=>x.hp>0);if(!w||!l)return pvEnd(v,w?'Vitória!':l?'Derrota...':'Empate!','Batalha encerrada.');
+  pvAsk(v)}
+function pvEnd(v,t,s){if(v.over)return;v.over=1;R=Math.random;pvScreen(`<h3>${t}</h3><p class="note">${s} Para revanche, crie uma nova sala.</p><button class="btn red" onclick="pvLeave();pvMenu()">Nova batalha</button>`);setTimeout(()=>v.peer.destroy(),1500)}
+/* ===== Conta e amigos (Firebase) ===== */
+// Cole aqui os dados do seu projeto Firebase:
+const FB_CFG={apiKey:'AIzaSyBglrva1hVZxGYYqSGSxa_6d-F1uofMKFI',authDomain:'pokemon-4643f.firebaseapp.com',projectId:'pokemon-4643f',storageBucket:'pokemon-4643f.firebasestorage.app',messagingSenderId:'200213581978',appId:'1:200213581978:web:4d80a5e951cddbb85dcf23'};
+let FBP,ACC={me:null,fr:[],rq:[],un:[],msg:'',ready:0};
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const udoc=id=>firebase.firestore().collection('users').doc(id);
+function fbLoad(){return FBP||(FBP=(async()=>{for(const m of['app','auth','firestore'])await new Promise((ok,no)=>{const s=document.createElement('script');s.src=`https://www.gstatic.com/firebasejs/13.4.0/firebase-${m}-compat.js`;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  firebase.initializeApp(FB_CFG);firebase.auth().onAuthStateChanged(accUser)})().catch(e=>{FBP=null;throw e}))}
+async function accUser(u){ACC.un.forEach(f=>f());ACC.un=[];ACC.me=null;ACC.fr=[];ACC.rq=[];ACC.ready=1;
+  if(u)try{const ref=udoc(u.uid);let d=(await ref.get()).data();
+    if(!d){const db=firebase.firestore();let code;for(;;){code=Math.random().toString(36).slice(2,8).toUpperCase();if(code.length==6&&!(await db.collection('codes').doc(code).get()).exists)break}
+      d={name:(u.displayName||'Treinador').slice(0,30),code};const b=db.batch();b.set(ref,d);b.set(db.collection('codes').doc(code),{uid:u.uid});await b.commit()}
+    ACC.me={uid:u.uid,...d};
+    for(const[col,k]of[['friends','fr'],['requests','rq']])ACC.un.push(ref.collection(col).onSnapshot(q=>{ACC[k]=q.docs.map(x=>({id:x.id,...x.data()}));accDraw()},accErr))}catch(e){accErr(e)}
+  accDraw()}
+function accErr(e){ACC.msg='Erro: '+(e.code||'sem conexão');accDraw()}
+async function account(){ACC.msg='';app.innerHTML='<h1>Conta</h1><div id="acc"></div><button class="btn blue" onclick="settings()">Voltar</button>';accDraw();
+  if(!FB_CFG.apiKey)return;try{await fbLoad()}catch(e){accErr({})}}
+const card=(t,h)=>`<div class="card" style="cursor:default;text-align:left;margin:10px 0"><div class="nm" style="font-size:18px;margin-bottom:8px">${t}</div>${h}</div>`;
+function accDraw(){const el=$('#acc');if(!el)return;const msg=ACC.msg?`<p class="note" role="status">${esc(ACC.msg)}</p>`:'';
+  if(!FB_CFG.apiKey){el.innerHTML='<p class="note">As contas ainda não foram configuradas (falta o FB_CFG do Firebase).</p>';return}
+  if(!window.firebase||!ACC.ready){el.innerHTML=msg||'<p class="note">Carregando...</p>';return}
+  const m=ACC.me;if(!m){el.innerHTML='<button class="btn red" onclick="accIn()">Entrar com Google</button>'+msg;return}
+  const old=$('#fc'),typed=old?old.value:'';
+  const who=(p,btns)=>`<div style="display:flex;gap:8px;align-items:center;margin:6px 0"><span style="flex:1"><b>${esc(p.name)}</b><br><small>${esc(p.code)}</small></span>${btns}</div>`,
+    bt=(c,f,t)=>`<button class="btn ${c}" style="width:auto;margin:0;padding:8px 12px;font-size:13px" onclick="${f}">${t}</button>`;
+  el.innerHTML=msg+card(esc(m.name),`<p>Seu código de amigo: <b style="font-size:22px;letter-spacing:3px">${esc(m.code)}</b></p>`)
+  +card('Adicionar amigo',`<input id="fc" maxlength="6" placeholder="Código do amigo" style="box-sizing:border-box;width:100%;padding:12px;font-size:18px;text-align:center;text-transform:uppercase;border-radius:12px;margin-bottom:8px"><button class="btn green" style="margin:0" onclick="accAdd()">Enviar pedido</button>`)
+  +(ACC.rq.length?card(`Pedidos (${ACC.rq.length})`,ACC.rq.map((p,i)=>who(p,bt('green',`accYes(${i})`,'Aceitar')+bt('red',`accNo(${i})`,'Recusar'))).join('')):'')
+  +card(`Amigos (${ACC.fr.length})`,ACC.fr.map((p,i)=>who(p,bt('red',`accDel(${i},this)`,'Remover'))).join('')||'<p class="note">Nenhum amigo ainda.</p>')
+  +'<button class="btn" onclick="firebase.auth().signOut()">Sair da conta</button>';$('#fc').value=typed}
+function accIn(){firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(accErr)}
+function accSay(t){ACC.msg=t;accDraw()}
+async function accAdd(){const c=$('#fc').value.trim().toUpperCase(),m=ACC.me;if(!/^[A-Z0-9]{6}$/.test(c))return accSay('O código tem 6 letras ou números.');
+  try{const d=(await firebase.firestore().collection('codes').doc(c).get()).data();if(!d)return accSay('Código não encontrado.');
+    if(d.uid==m.uid)return accSay('Esse é o seu código.');if(ACC.fr.some(f=>f.id==d.uid))return accSay('Vocês já são amigos.');
+    await udoc(d.uid).collection('requests').doc(m.uid).set({name:m.name,code:m.code});$('#fc').value='';accSay('Pedido enviado!')}catch(e){accSay('Não deu para enviar (talvez o pedido já exista).')}}
+function accYes(i){const p=ACC.rq[i],m=ACC.me,b=firebase.firestore().batch();
+  b.set(udoc(m.uid).collection('friends').doc(p.id),{name:p.name,code:p.code});b.set(udoc(p.id).collection('friends').doc(m.uid),{name:m.name,code:m.code});b.delete(udoc(m.uid).collection('requests').doc(p.id));b.commit().catch(accErr)}
+function accNo(i){udoc(ACC.me.uid).collection('requests').doc(ACC.rq[i].id).delete().catch(accErr)}
+function accDel(i,btn){if(!btn.dataset.s){btn.dataset.s=1;btn.textContent='Confirmar?';return}const p=ACC.fr[i],b=firebase.firestore().batch();
+  b.delete(udoc(ACC.me.uid).collection('friends').doc(p.id));b.delete(udoc(p.id).collection('friends').doc(ACC.me.uid));b.commit().catch(accErr)}
 home();
 </script><script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))</script></body></html>
