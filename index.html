@@ -332,29 +332,29 @@ img[src$="#sd"]{filter:url(#sdl)}
 .spr.s-psn[src$="#sd"]{filter:url(#sdl-psn)}
 .spr.s-brn[src$="#sd"]{filter:url(#sdl-brn)}
 
-.card.t.tm{cursor:pointer;flex:0 0 100%;width:100%;max-width:420px;margin:10px auto;--tg:linear-gradient(160deg,oklch(from var(--c1,#bbb) .85 calc(c*1.35) h),oklch(from var(--c2,#bbb) .76 calc(c*1.35) h))}
-.card.tm .mini{flex:1;width:100%;display:flex;align-items:center;gap:10px;text-align:left}
-.card.tm .mini img{width:72px;height:72px;object-fit:contain}
-.card.tm .mini .pic{flex:0 0 72px;width:72px;justify-content:center}
-.card.tm .mi{flex:1;min-width:0}
-.card.tm .mt{display:flex;justify-content:space-between;gap:8px;font-size:16px;font-weight:700}
-.card.tm .mi .tag{font-size:10px;padding:1px 8px}
-.card.tm .ml{display:grid;grid-template-columns:20px 1fr 58px;align-items:center;gap:6px;margin-top:3px}
-.card.tm .ml em{font:700 11px "Fredoka",sans-serif}
-.card.tm .ml small{font-size:11px;font-weight:700;text-align:right}
-.card.tm .mb{height:8px;border-radius:8px;overflow:hidden;background:#16224d;border:1px solid #16224d}
-.card.tm .mb i{display:block;height:100%}
-.card.t.tm:not(.open)>:not(.mini){display:none}
-.card.t.tm.open>.mini{display:none}
-.card.tm>.rmt{display:none}
-.card.t.tm.edit>.rmt{display:block}
-.card.tm.edit{animation:tmShake .28s linear infinite}
+.card.t.team{cursor:pointer;flex:0 0 100%;width:100%;max-width:420px;margin:10px auto;--tg:linear-gradient(160deg,oklch(from var(--c1,#bbb) .85 calc(c*1.35) h),oklch(from var(--c2,#bbb) .76 calc(c*1.35) h))}
+.card.team .mini{flex:1;width:100%;display:flex;align-items:center;gap:10px;text-align:left}
+.card.team .mini img{width:72px;height:72px;object-fit:contain}
+.card.team .mini .pic{flex:0 0 72px;width:72px;justify-content:center}
+.card.team .mi{flex:1;min-width:0}
+.card.team .mt{display:flex;justify-content:space-between;gap:8px;font-size:16px;font-weight:700}
+.card.team .mi .tag{font-size:10px;padding:1px 8px}
+.card.team .ml{display:grid;grid-template-columns:20px 1fr 58px;align-items:center;gap:6px;margin-top:3px}
+.card.team .ml em{font:700 11px "Fredoka",sans-serif}
+.card.team .ml small{font-size:11px;font-weight:700;text-align:right}
+.card.team .mb{height:8px;border-radius:8px;overflow:hidden;background:#16224d;border:1px solid #16224d}
+.card.team .mb i{display:block;height:100%}
+.card.t.team:not(.open)>:not(.mini){display:none}
+.card.t.team.open>.mini{display:none}
+.card.team>.rmt{display:none}
+.card.t.team.edit>.rmt{display:block}
+.card.team.edit{animation:tmShake .28s linear infinite}
 @keyframes tmShake{0%,100%{rotate:0deg}25%{rotate:-.9deg}75%{rotate:.9deg}}
-.card.tm>.rmt{position:absolute;top:5px;right:5px;left:auto;bottom:auto;width:22px;height:22px;min-width:0;margin:0;padding:0;border:2px solid #fff;border-radius:50%;background:#e3350d;color:#fff;font:700 11px/18px "Fredoka",sans-serif;text-decoration:none;opacity:1;z-index:4;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.35)}
-.card.tm .mt,.card.tm .nm{padding-right:24px}
-.card.tm .mt u{text-decoration:none;font-size:9px;vertical-align:middle;background:#16224d;color:#ffd23f;border-radius:6px;padding:1px 5px}
-.card.t.tm.moving{transition:transform .18s}
-.card.t.tm.drag{transition:none;z-index:5;cursor:grabbing;box-shadow:0 14px 24px rgba(20,30,80,.5)}
+.card.team>.rmt{position:absolute;top:5px;right:5px;left:auto;bottom:auto;width:22px;height:22px;min-width:0;margin:0;padding:0;border:2px solid #fff;border-radius:50%;background:#e3350d;color:#fff;font:700 11px/18px "Fredoka",sans-serif;text-decoration:none;opacity:1;z-index:4;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.card.team .mt,.card.team .nm{padding-right:24px}
+.card.team .mt u{text-decoration:none;font-size:9px;vertical-align:middle;background:#16224d;color:#ffd23f;border-radius:6px;padding:1px 5px}
+.card.t.team.moving{transition:transform .18s}
+.card.t.team.drag{transition:none;z-index:5;cursor:grabbing;box-shadow:0 14px 24px rgba(20,30,80,.5)}
 .rkbox{background:linear-gradient(135deg,color-mix(in srgb,var(--rc) 45%,#fff),var(--rc));border-color:var(--rd);box-shadow:0 4px 0 var(--rd),inset 0 2px 0 rgba(255,255,255,.7)}
 .rkbox b,.rkbox small{color:#10193d}
 .rkbox .bar{background:rgba(16,25,61,.28)}
@@ -375,6 +375,15 @@ img[src$="#sd"]{filter:url(#sdl)}
 .rkbox{position:relative;overflow:hidden;isolation:isolate}
 .rkwm{position:absolute;right:-10px;top:50%;translate:0 -50%;rotate:-12deg;opacity:.42;z-index:-1;pointer-events:none;line-height:0}
 #svm:empty{display:none}
+/* efeitos sempre atrás do conteúdo */
+.card.t{isolation:isolate}
+.card::before,.card.t::after,.card.t.lend::after{z-index:-1}
+.card.t.lend::after{background-image:linear-gradient(115deg,transparent 15%,rgba(255,60,150,.35) 30%,rgba(255,225,0,.38) 44%,rgba(0,255,200,.35) 58%,rgba(90,130,255,.35) 70%,transparent 85%);background-size:260% 260%}
+/* sem quadrado azul nem seleção de texto ao tocar */
+*{-webkit-tap-highlight-color:transparent}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+button:focus:not(:focus-visible),.card:focus:not(:focus-visible){outline:none}
 </style></head><body>
 <svg id="sdfx" width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none"></svg>
 <script>
@@ -524,7 +533,7 @@ const app=$('#app');
 const SL=[['HP','max','#3ecf5a'],['Attack','atk','#f08030'],['Defense','def','#f8d030'],['Sp. Atk','spa','#6890f0'],['Sp. Def','spd','#78c850'],['Speed','spe','#f85888']];
 const statsHTML=id=>{const m=mon(id),p=mk(id,lvOf(m.xp),m.sh,m.tm,m.iv),b=P[id-1];return `<div class="stats">${SL.map(([n,k,c],j)=>`<div class="st"><span>${n}</span><b>${p[k]}</b><div class="bar"><i style="width:${Math.min(100,b[2+j]/150*100)}%;background:${c}"></i></div></div>`).join('')}<div class="st"><span>Total base</span><b>${bst(id)}</b><span></span></div><div class="st"><span>IVs</span><b>${Math.round(Object.values(m.iv).reduce((a,b)=>a+b,0)/186*100)}%</b><span class="ivs">HP ${m.iv.hp} · Atk ${m.iv.atk} · Def ${m.iv.def} · SpA ${m.iv.spa} · SpD ${m.iv.spd} · Vel ${m.iv.spe}</span></div></div>`};
 let tmD=null,tmSkip=0,tmEdit=0;
-function tmSel(el){document.querySelectorAll('.card.tm.edit').forEach(x=>x.classList.remove('edit'));tmEdit=el?+el.dataset.id:0;if(el)el.classList.add('edit')}
+function tmSel(el){document.querySelectorAll('.card.team.edit').forEach(x=>x.classList.remove('edit'));tmEdit=el?+el.dataset.id:0;if(el)el.classList.add('edit')}
 function tmDown(e,el){
  if(tmD||e.button>0||S.team.length<2||e.target.closest('button'))return;
  tmSkip=0;
@@ -539,14 +548,14 @@ function tmDown(e,el){
   d.all.forEach(x=>{x.style.transform='';x.classList.remove('drag','moving')});
   if(ev&&ev.type=='pointerup'&&d.to!=d.from&&d.el.isConnected){const t=[...S.team],[v]=t.splice(d.from,1);t.splice(d.to,0,v);setTeam(t);const y=scrollY;home();scrollTo(0,y)}};
  d.t=setTimeout(()=>{if(!el.isConnected)return end(null);
-  d.on=1;tmSel(el);d.all=[...document.querySelectorAll('.card.tm')];d.from=d.to=d.all.indexOf(el);
+  d.on=1;tmSel(el);d.all=[...document.querySelectorAll('.card.team')];d.from=d.to=d.all.indexOf(el);
   const r=d.all.map(x=>x.getBoundingClientRect());d.mid=r.map(b=>b.top+scrollY+b.height/2);d.h=r[d.from].height+10;
   d.all.forEach(x=>x.classList.add('moving'));el.classList.add('drag');navigator.vibrate&&navigator.vibrate(30)},350);
  addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end)}
 addEventListener('touchmove',e=>{if(tmD&&tmD.on)e.preventDefault()},{passive:false});
 addEventListener('click',e=>{if(tmSkip){tmSkip=0;e.stopPropagation();e.preventDefault();return}
- if(!tmEdit)return;const c=e.target.closest('.card.tm');if(c&&+c.dataset.id==tmEdit){if(!e.target.closest('.rmt'))e.stopPropagation()}else tmSel(null)},true);
-const tmCard=(id,k)=>{const m=mon(id),g=prog(m);const hp=mk(id,g.l,m.sh,m.tm,m.iv).hp;return `<div class="card t tm ${tier(id)}${tmEdit==id?' edit':''}" style="${tC(id)}" data-id="${id}" onpointerdown="tmDown(event,this)" oncontextmenu="return false" ondragstart="return false" onclick="this.classList.toggle('open')"><div class="mini">${pic(FS(id,m.sh,m.sd),64)}<div class="mi"><div class="mt"><b>${P[id-1][0]}${k==0&&S.team.length>1?' <u>LÍDER</u>':''}</b><span>Nv ${g.l}</span></div>${tags(P[id-1][1])}<div class="ml"><em>HP</em><div class="mb"><i style="width:100%;background:#3ddc68"></i></div><small>${hp}</small></div><div class="ml"><em>XP</em><div class="mb"><i style="width:${g.pc}%;background:#38bdf8"></i></div><small>${g.t.replace('XP ','')}</small></div></div></div><div class="pic" style="flex-direction:column;align-items:center">${pic(FS(id,m.sh,m.sd),100)}<div class="xp" style="width:100%"><i style="width:${g.pc}%"></i></div><small>${g.t}</small></div>${S.team.length>1?`<button class="rmt" title="Remover do time" onclick="event.stopPropagation();rmTeam(${id})">✕</button>`:''}<div class="inf"><div class="nm">${P[id-1][0]} <span>#${id}</span></div><div class="lv">Nv ${g.l} <span class="stars">${stars(id)}</span>${k==0&&S.team.length>1?' · líder':''}</div>${tags(P[id-1][1])}${m.sh?SHT:''}${m.sd?SDT:''}${m.held?`<span class="tag" style="background:#475569">${hIco(m.held)} ${hName(m.held)}</span>`:''}${canTE(id)?'<span class="tag" style="background:#7c3aed">Pode evoluir agora</span>':''}${statsHTML(id)}</div></div>`};
+ if(!tmEdit)return;const c=e.target.closest('.card.team');if(c&&+c.dataset.id==tmEdit){if(!e.target.closest('.rmt'))e.stopPropagation()}else tmSel(null)},true);
+const tmCard=(id,k)=>{const m=mon(id),g=prog(m);const hp=mk(id,g.l,m.sh,m.tm,m.iv).hp;return `<div class="card t tm team ${tier(id)}${tmEdit==id?' edit':''}" style="${tC(id)}" data-id="${id}" onpointerdown="tmDown(event,this)" oncontextmenu="return false" ondragstart="return false" onclick="this.classList.toggle('open')"><div class="mini">${pic(FS(id,m.sh,m.sd),64)}<div class="mi"><div class="mt"><b>${P[id-1][0]}${k==0&&S.team.length>1?' <u>LÍDER</u>':''}</b><span>Nv ${g.l}</span></div>${tags(P[id-1][1])}<div class="ml"><em>HP</em><div class="mb"><i style="width:100%;background:#3ddc68"></i></div><small>${hp}</small></div><div class="ml"><em>XP</em><div class="mb"><i style="width:${g.pc}%;background:#38bdf8"></i></div><small>${g.t.replace('XP ','')}</small></div></div></div><div class="pic" style="flex-direction:column;align-items:center">${pic(FS(id,m.sh,m.sd),100)}<div class="xp" style="width:100%"><i style="width:${g.pc}%"></i></div><small>${g.t}</small></div>${S.team.length>1?`<button class="rmt" title="Remover do time" onclick="event.stopPropagation();rmTeam(${id})">✕</button>`:''}<div class="inf"><div class="nm">${P[id-1][0]} <span>#${id}</span></div><div class="lv">Nv ${g.l} <span class="stars">${stars(id)}</span>${k==0&&S.team.length>1?' · líder':''}</div>${tags(P[id-1][1])}${m.sh?SHT:''}${m.sd?SDT:''}${m.held?`<span class="tag" style="background:#475569">${hIco(m.held)} ${hName(m.held)}</span>`:''}${canTE(id)?'<span class="tag" style="background:#7c3aed">Pode evoluir agora</span>':''}${statsHTML(id)}</div></div>`};
 const setTeam=t=>{S.team=t;S.act=t[0]||0;save()};
 function tmAdd(i){if(S.team.length<3&&!S.team.includes(i))setTeam([...S.team,i]);detail(i)}
 function tmDel(i){if(S.team.length>1)setTeam(S.team.filter(x=>x!=i));detail(i)}
