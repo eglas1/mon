@@ -384,6 +384,11 @@ img[src$="#sd"]{filter:url(#sdl)}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea{-webkit-user-select:text;user-select:text}
 button:focus:not(:focus-visible),.card:focus:not(:focus-visible){outline:none}
+
+/* pokébola no fundo das cartas */
+.card.t:not(.lock):not(.gym){background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cg%20transform%3D%22rotate%28-18%2024%2024%29%22%20fill%3D%22%23fff%22%20opacity%3D%22.6%22%3E%3Cpath%20d%3D%22M2%2022a22%2022%200%200%201%2044%200H32a8%208%200%200%200-16%200z%22/%3E%3Cpath%20d%3D%22M2%2026h14a8%208%200%200%200%2016%200h14a22%2022%200%200%201-44%200z%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%225%22/%3E%3C/g%3E%3C/svg%3E") right -16px bottom -16px/80px 80px no-repeat padding-box,var(--tg) padding-box,var(--bd,linear-gradient(135deg,#d9dde6,#8b93a6,#d9dde6)) border-box}
+.row>.card.t:not(.lock),.card.t.mdl,.prize .card.t,.card.t[style*="cursor:default"]{background-size:130px 130px,auto,auto}
+.card.t.team:not(.lock){background-size:110px 110px,auto,auto}
 </style></head><body>
 <svg id="sdfx" width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none"></svg>
 <script>
@@ -739,13 +744,14 @@ const TUMIN=.20,TUMAX=.60;
 function tuAll(){return [...S.own.map(i=>({k:'m'+i,id:i,x:mon(i)})),...S.box.map((x,j)=>{if(!x.iv)x.iv=rollIV();return{k:'b'+j,id:x.id,x}})]}
 const tuFree=o=>!o.x.fav&&!(o.k[0]=='m'&&S.team.includes(o.id));
 function tuGroups(){const g={};for(const o of tuAll()){if(!tuFree(o))continue;const key=''+o.id;(g[key]=g[key]||{key,id:o.id,l:[]}).l.push(o)}return g}
+const tuMin=b=>Math.min(100,b+10);
 const tuChance=iv=>TUMIN+(TUMAX-TUMIN)*iv.reduce((a,b)=>a+b,0)/iv.length/100;
 function tuIV(pct){let left=186-Math.round(pct*1.86);const L=[0,0,0,0,0,0];while(left>0){const j=Math.floor(Math.random()*6);if(L[j]<31){L[j]++;left--}}return Object.fromEntries(['hp','atk','def','spa','spd','spe'].map((k,i)=>[k,31-L[i]]))}
 const tuShiny=n=>[0,33,67,100][n];
 function tuRoll(iv){const best=Math.max(...iv),low=Math.max(0,Math.min(...iv)-15),won=Math.random()<tuChance(iv);
- return{won,pct:won?best+1+Math.floor((100-best)*Math.random()**2):low+Math.floor((best-low+1)*Math.random())}}
+ return{won,pct:won?tuMin(best)+Math.floor((101-tuMin(best))*Math.random()**2):low+Math.floor((best-low+1)*Math.random())}}
 function tup(){TUK=null;TUSEL.clear();TUOK=0;const G=Object.values(tuGroups()).filter(g=>g.l.length>=3).sort((a,b)=>a.id-b.id);
- tuDefs();app.innerHTML=`<h1>Trade Upgrader${hi('tup','Como funciona o Trade Upgrader',`<p style="margin:6px 0">Coloque 3 Pokémon da mesma espécie e receba 1 da mesma espécie. Os 3 usados são perdidos.</p><p style="margin:6px 0">Se der sorte, o IV vem maior que o melhor dos três. Se der azar, vem igual ou menor.</p><p style="margin:6px 0">A chance de sorte vai de ${TUMIN*100}% a ${TUMAX*100}%: quanto maior o IV que você colocar, maior a chance.</p><p style="margin:6px 0">Shiny pode ser misturado com normal: cada Shiny colocado dá mais 33% de chance de o prêmio vir Shiny (1 = 33%, 2 = 67%, 3 = 100%). Se não vier, o Shiny é perdido. Com Shadow é a mesma regra. Pokémon do time e favoritos (★) ficam de fora.</p>`)}</h1>
+ tuDefs();app.innerHTML=`<h1>Trade Upgrader${hi('tup','Como funciona o Trade Upgrader',`<p style="margin:6px 0">Coloque 3 Pokémon da mesma espécie e receba 1 da mesma espécie. Os 3 usados são perdidos.</p><p style="margin:6px 0">Se der sorte, o IV vem pelo menos 10 pontos acima do melhor dos três (no máximo 100). Se der azar, vem igual ou menor.</p><p style="margin:6px 0">A chance de sorte vai de ${TUMIN*100}% a ${TUMAX*100}%: quanto maior o IV que você colocar, maior a chance.</p><p style="margin:6px 0">Shiny pode ser misturado com normal: cada Shiny colocado dá mais 33% de chance de o prêmio vir Shiny (1 = 33%, 2 = 67%, 3 = 100%). Se não vier, o Shiny é perdido. Com Shadow é a mesma regra. Pokémon do time e favoritos (★) ficam de fora.</p>`)}</h1>
  ${tuStage()}<div class="slotm mini">${tuCrown('Caça-Pokémon')}</div>
  ${G.length?`<p class="note">Escolha uma espécie para trocar 3 por 1.</p><div class="grid">${G.map(g=>`<div class="card t ${tier(g.id)}" style="${tC(g.id)}" onclick="tuPick('${g.key}')">${pic(FS(g.id,false))}<div class="dn">${P[g.id-1][0]}</div><div>x${g.l.length}</div>${g.l.some(o=>o.x.sd)?`<span class="tag shadow">${g.l.filter(o=>o.x.sd).length} Shadow</span>`:''}${g.l.some(o=>o.x.sh)?`<span class="tag shiny">${g.l.filter(o=>o.x.sh).length} Shiny</span>`:''}</div>`).join('')}</div>`:'<p class="note">Você ainda não tem 3 Pokémon iguais disponíveis. Os do time e os favoritos (★) não contam.</p>'}
  <button class="btn blue" onclick="home()">Voltar</button>`;scrollTo(0,0)}
@@ -775,7 +781,7 @@ function tuScreen(drop){const g=tuGroups()[TUK];if(!g||g.l.length<3)return tup()
  const l=[...g.l].sort((a,b)=>ivp(a.x)-ivp(b.x)),sel=[...TUSEL].map(k=>l.find(o=>o.k==k)).filter(Boolean),iv=sel.map(o=>ivp(o.x)),full=iv.length==3,max=full&&Math.max(...iv)>=100,ok=full&&!max,ch=ok?Math.round(tuChance(iv)*100):0,ns=sel.filter(o=>o.x.sh).length,nd=sel.filter(o=>o.x.sd).length;
  tuDefs();app.innerHTML=`${tuStage()}<div class="slotm${ok?' ready':''}" id="tum">
  ${tuCrown(P[g.id-1][0])}<div class="cab">
- <div class="lcd" aria-live="polite"><div id="tumsg">${!full?`Insira 3 Pokémon <b>${iv.length}/3</b>`:max?'IV 100% não dá para melhorar':`Chance de passar de <b>IV ${Math.max(...iv)}%</b>: <b>${ch}%</b>`}${ns?`<div class="lsh">✨ Chance de vir Shiny: <b>${tuShiny(ns)}%</b></div>`:''}${nd?`<div class="lsh">🔮 Chance de vir Shadow: <b>${tuShiny(nd)}%</b></div>`:''}</div><div class="meter"><i style="width:${ch}%"></i></div></div>
+ <div class="lcd" aria-live="polite"><div id="tumsg">${!full?`Insira 3 Pokémon <b>${iv.length}/3</b>`:max?'IV 100% não dá para melhorar':`Chance de <b>IV ${tuMin(Math.max(...iv))}%${tuMin(Math.max(...iv))<100?' ou mais':''}</b>: <b>${ch}%</b>`}${ns?`<div class="lsh">✨ Chance de vir Shiny: <b>${tuShiny(ns)}%</b></div>`:''}${nd?`<div class="lsh">🔮 Chance de vir Shadow: <b>${tuShiny(nd)}%</b></div>`:''}</div><div class="meter"><i style="width:${ch}%"></i></div></div>
  <div class="deck"><div class="reels">${[0,1,2].map(i=>`<div class="reel"><div class="win"><div class="strip">${tuStrip([tuBall(i%4),sel[i]?tuSprite(g.id,sel[i].x.sh,sel[i].x.sd):'<span class="q">?</span>',tuBall((i+2)%4)])}</div></div><div class="tag2${sel[i]?' on':''}${sel[i]&&sel[i].x.sh?' sh':''}${sel[i]&&sel[i].x.sd?' sd':''}${drop===i?' drop':''}">${sel[i]?(sel[i].x.sd?'🔮':'')+(sel[i].x.sh?'✨ ':'')+'IV '+iv[i]+'%':'vazio'}</div></div>`).join('')}<div class="payline"></div><div class="banner" id="tuban"></div></div>
  <button class="lever" id="tulev" aria-label="Puxar a alavanca" onclick="tuGo()" ${ok?'':'disabled'}><span class="stick"><span class="knob"></span></span><span class="base"></span></button></div>
  <div id="tuact"><button class="spinbtn${TUOK?' warn':''}" onclick="tuGo()" ${ok?'':'disabled'}>${TUOK?'<b>CONFIRMAR?</b><small>Os 3 serão perdidos</small>':'<b>GIRAR!</b>'}</button></div><div class="tray">${tuPile()}</div></div></div>
@@ -948,7 +954,9 @@ async function svLoad(b){const c=$('#svt').value.replace(/\s/g,'');let o;
 function settings(){svMake();const m=AU.mode(),v=AU.vols(),pc=x=>Math.round(x*100);
  const sl=(lb,k,ex)=>`<label class="vol"><span>${lb}</span><input type="range" min="0" max="100" value="${pc(v[k])}" oninput="AU.vol('${k}',this.value/100);this.nextElementSibling.textContent=this.value+'%'" ${ex||''}><b>${pc(v[k])}%</b></label>`;
  app.innerHTML=`<h1>Configurações</h1>
- <button class="btn green" onclick="account()">Conta e amigos</button>
+ <div class="card" style="cursor:default;text-align:left;margin:10px 0;border-color:#ffb800;--c1:#ffd23a;--c2:#ffa800"><div class="nm" style="font-size:20px">Conta e amigos</div>
+  <p style="margin:6px 0 10px;font-size:14px">${ACC.me?'Conectado como <b>'+esc(ACC.me.name)+'</b>':'Entre com o Google para adicionar e gerenciar seus amigos.'}</p>
+  <button class="btn yellow" onclick="account()" style="margin:0 0 4px;font-size:19px;padding:15px">${ACC.me?'Ver meus amigos':'Entrar na conta'}</button></div>
  <div class="card" style="cursor:default;text-align:left;margin:10px 0"><div class="nm" style="font-size:18px;margin-bottom:10px">Som</div>
   <div class="seg">${[['Efeitos e música',2],['Só efeitos',1],['Desligado',0]].map(([l,x])=>`<button class="${m==x?'on':''}" onclick="AU.setMode(${x});settings()">${l}</button>`).join('')}</div>
   ${sl('Música','m')}${sl('Efeitos','s',`onchange="AU.sfx('coin')"`)}</div>
@@ -5078,18 +5086,23 @@ async function pvOpen(id){const me_=PV={};pvScreen('<p class="note">Conectando..
   return me_}
 async function pvHost(n,lv){const code=Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*31|0]).join('');
   const v=await pvOpen(PVP+code);if(!v)return;v.host=1;v.lv=lv;const link=location.origin+location.pathname+'?sala='+code;
-  v.peer.on('open',()=>{if(PV!==v||v.on)return;pvScreen(`<p style="text-align:center;font-size:40px;letter-spacing:6px"><b>${code}</b></p><p class="note">${n}v${n} · ${lv?'Nível '+lv:'Qualquer nível'}</p><p class="note">Mande o convite e deixe esta tela aberta.</p><button class="btn yellow" id="pvl">Copiar / enviar convite</button>`);
-    $('#pvl').onclick=()=>navigator.share?navigator.share({text:'Bora batalhar!',url:link}).catch(()=>{}):navigator.clipboard.writeText(link).then(()=>$('#pvl').textContent='Link copiado!')});
+  v.room=()=>{pvScreen(`<p style="text-align:center;font-size:40px;letter-spacing:6px"><b>${code}</b></p><p class="note">${n}v${n} · ${lv?'Nível '+lv:'Qualquer nível'}</p><p class="note">Mande o convite e deixe esta tela aberta.</p><button class="btn yellow" id="pvl">Copiar / enviar convite</button>`);
+    $('#pvl').onclick=()=>navigator.share?navigator.share({text:'Bora batalhar!',url:link}).catch(()=>{}):navigator.clipboard.writeText(link).then(()=>$('#pvl').textContent='Link copiado!')};
+  v.peer.on('open',()=>{if(PV===v&&!v.on&&!v.c)v.room()});
   v.peer.on('connection',c=>{if(PV!==v||v.c){c.on('open',()=>c.close());return}pvWire(v,c,n)})}
 async function pvJoin(code){code=String(code).trim().toUpperCase();if(!code)return;const v=await pvOpen();if(!v)return;v.peer.on('open',()=>{if(PV===v&&!v.c)pvWire(v,v.peer.connect(PVP+code,{reliable:true}))})}
 function pvWire(v,c,n){v.c=c;
   c.on('open',()=>{if(!v.host)c.send({t:'hi',team:pvTeam()})});
   c.on('data',d=>{if(PV!==v)return;
-    if(d.t=='hi'&&v.host&&!v.on){const k=Math.min(n,d.team.length,S.team.length),m={t:'go',lv:v.lv,seed:Math.random()*2**31|0,a:pvTeam().slice(0,k),b:d.team.slice(0,k)};c.send(m);pvStart(v,m)}
+    if(d.t=='hi'&&v.host&&!v.on){const k=Math.min(n,d.team.length,S.team.length);c.send({t:'lobby',n:k,lv:v.lv});
+      pvScreen(`<h3>Seu amigo entrou!</h3><p class="note">${k}v${k} · ${v.lv?'Nível '+v.lv:'Qualquer nível'}</p><button class="btn red" id="pvgo">Iniciar partida</button>`);
+      $('#pvgo').onclick=()=>{if(PV!==v||v.on||v.c!==c)return;const m={t:'go',lv:v.lv,seed:Math.random()*2**31|0,a:pvTeam().slice(0,k),b:d.team.slice(0,k)};c.send(m);pvStart(v,m)}}
+    else if(d.t=='lobby'&&!v.host&&!v.on)pvScreen(`<h3>Você entrou na sala</h3><p class="note">${d.n|0}v${d.n|0} · ${d.lv?'Nível '+(d.lv|0):'Qualquer nível'}</p><p class="note" role="status">Esperando o amigo iniciar a partida...</p>`)
     else if(d.t=='go'&&!v.host&&!v.on)pvStart(v,d);
     else if(d.t=='act'){v.got[d.r]=d;pvStep(v)}
     else if(d.t=='quit')pvEnd(v,'Vitória!','O amigo se rendeu.')});
-  c.on('close',()=>{if(PV===v&&!v.over)pvEnd(v,'Fim','A conexão com o amigo caiu.')})}
+  c.on('close',()=>{if(PV===v&&v.host&&!v.on&&v.c===c){v.c=null;return v.room()}
+    if(PV===v&&!v.over)pvEnd(v,'Fim','A conexão com o amigo caiu.')})}
 function pvStart(v,m){v.on=1;v.r=0;v.got={};v.mine={};R=pvSeed(m.seed);
   const A=pvBuild(m.a,m.lv),B=pvBuild(m.b,m.lv);mT=v.host?A:B;eT=v.host?B:A;me=mT[0];en=eT[0];busy=true;
   app.innerHTML=ARENA();$('#sur').disabled=false;$('#sur').onclick=()=>{const s=$('#sur');if(!s.dataset.s){s.dataset.s=1;$('#msg').textContent='Toque de novo em < para se render.';return}v.c.send({t:'quit'});pvEnd(v,'Derrota...','Você se rendeu.')};
